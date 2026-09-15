@@ -1,0 +1,44 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.Master.cs" Inherits="LearningHub.SiteMaster" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LearningHub</title>
+    <link rel="stylesheet" type="text/css" href="~/Content/Site.css" runat="server" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <header>
+            <div class="brand">LearningHub</div>
+
+            <!-- Owner: Member A builds/styles this bar; visibility of each link is
+                 controlled in Site.Master.cs based on the logged-in role. -->
+            <nav>
+                <asp:HyperLink ID="hlHome" runat="server" NavigateUrl="~/Public/Default.aspx">Home</asp:HyperLink>
+                <asp:HyperLink ID="hlBrowse" runat="server" NavigateUrl="~/Public/Browse.aspx">Browse Resources</asp:HyperLink>
+
+                <asp:HyperLink ID="hlDashboard" runat="server" NavigateUrl="~/Member/Dashboard.aspx">Dashboard</asp:HyperLink>
+                <asp:HyperLink ID="hlAssessment" runat="server" NavigateUrl="~/Member/Assessment.aspx">Assessments</asp:HyperLink>
+                <asp:HyperLink ID="hlDiscussion" runat="server" NavigateUrl="~/Member/Discussion.aspx">Discussions</asp:HyperLink>
+
+                <asp:HyperLink ID="hlAdmin" runat="server" NavigateUrl="~/Admin/Dashboard.aspx">Admin</asp:HyperLink>
+
+                <asp:HyperLink ID="hlProfile" runat="server" NavigateUrl="~/Account/Profile.aspx">My Profile</asp:HyperLink>
+                <asp:HyperLink ID="hlLogin" runat="server" NavigateUrl="~/Account/Login.aspx">Login</asp:HyperLink>
+                <asp:HyperLink ID="hlRegister" runat="server" NavigateUrl="~/Account/Register.aspx">Register</asp:HyperLink>
+                <asp:HyperLink ID="hlLogout" runat="server" NavigateUrl="~/Account/Logout.aspx">Logout</asp:HyperLink>
+            </nav>
+        </header>
+
+        <main>
+            <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
+        </main>
+
+        <footer>
+            <p>&copy; <%= DateTime.Now.Year %> LearningHub - CT050-3-2-WAPP Group Assignment</p>
+        </footer>
+    </form>
+</body>
+</html>
