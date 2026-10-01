@@ -2,6 +2,23 @@
 
 <asp:Content ID="LessonViewerContent" ContentPlaceHolderID="MainContent" runat="server">
     <h2>Lesson Viewer</h2>
-    <p>Lesson content will be added in a later phase.</p>
+
+    <asp:Panel ID="pnlLessonList" runat="server" Visible="false">
+        <p>Choose a lesson to read:</p>
+        <asp:GridView ID="gvLessons" runat="server" AutoGenerateColumns="false">
+            <Columns>
+                <asp:HyperLinkField HeaderText="Lesson" DataTextField="Title"
+                    DataNavigateUrlFields="ResourceID"
+                    DataNavigateUrlFormatString="~/Students/LessonViewer.aspx?LessonID={0}" />
+            </Columns>
+        </asp:GridView>
+    </asp:Panel>
+
+    <asp:Panel ID="pnlLesson" runat="server" Visible="false">
+        <h3><asp:Literal ID="litTitle" runat="server" Mode="Encode" /></h3>
+        <p style="white-space: pre-wrap"><asp:Literal ID="litContent" runat="server" Mode="Encode" /></p>
+    </asp:Panel>
+
+    <asp:Label ID="lblMessage" runat="server" />
     <p><a href="Dashboard.aspx">Back to Student Dashboard</a></p>
 </asp:Content>
