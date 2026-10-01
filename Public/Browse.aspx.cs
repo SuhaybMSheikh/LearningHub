@@ -50,6 +50,7 @@ namespace LearningHub.Public
                 new SqlParameter("@Search", SqlDbType.NVarChar, 100) { Value = search });
             gvResources.DataSource = resources;
             gvResources.DataBind();
+            pnlEmpty.Visible = resources.Rows.Count == 0;
             lblMessage.Text = resources.Rows.Count + " lesson(s) found.";
         }
     }

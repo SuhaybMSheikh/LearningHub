@@ -1,0 +1,104 @@
+/* Public pages only. Shared Account, Students and Admin styles stay untouched. */
+body.public-page {
+    --public-background: #faf9f5;
+    --public-surface: #fff;
+    --public-ink: #20372e;
+    --public-muted: #56665e;
+    --public-accent: #245c40;
+    --public-hover: #173f2c;
+    --public-soft: #e9f0e6;
+    --public-border: #d4ded3;
+    background: var(--public-background);
+    color: var(--public-ink);
+    font: 1rem/1.65 'Segoe UI', Arial, sans-serif;
+}
+.public-page a { color: var(--public-accent); text-underline-offset: .22em; }
+.public-page a:hover { color: var(--public-hover); }
+.public-page :focus-visible { outline: 3px solid #a45416; outline-offset: 4px; }
+.public-page input, .public-page select, .public-page button { font: inherit; }
+.public-page h1, .public-page h2, .public-page h3, .public-page p { margin-top: 0; }
+.public-page h1, .public-page h2, .public-page h3 { line-height: 1.16; overflow-wrap: anywhere; }
+.public-page h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2.4rem, 4.6vw, 4.1rem); letter-spacing: -.035em; margin-bottom: 1.4rem; }
+.public-page h2 { font-size: clamp(1.55rem, 2.5vw, 2rem); letter-spacing: -.025em; }
+.public-page h3 { font-size: 1.25rem; }
+.public-page img { display: block; max-width: 100%; }
+/* The existing shared navigation, with its role visibility controlled by Site.Master.cs. */
+.public-page header { background: var(--public-surface); color: var(--public-ink); border-bottom: 1px solid var(--public-border); padding: 1.3rem max(4%, calc((100% - 1160px) / 2)); gap: 1.5rem; }
+.public-page header .brand { font-size: 1.25rem; display: grid; grid-template-columns: auto 1fr; column-gap: .65rem; align-items: center; }
+.public-page header .brand::before { content: 'L'; grid-row: span 2; width: 2.4rem; height: 2.4rem; background: var(--public-accent); color: white; border-radius: 50% 50% 12% 50%; display: grid; place-items: center; }
+.public-page header .brand::after { content: 'Nutrition & meal planning'; grid-column: 2; font-weight: 400; font-size: .72rem; color: var(--public-muted); }
+.public-page nav { gap: .6rem 1.4rem; }
+.public-page nav a { color: var(--public-accent); font-size: .95rem; font-weight: 600; }
+.public-page main { width: min(1160px, 92%); margin-inline: auto; padding: 0; min-height: 70vh; }
+.public-page footer { border-top: 1px solid var(--public-border); margin-top: 3rem; padding: 1.8rem 4%; color: var(--public-muted); background: var(--public-background); }
+.public-page footer p { margin-bottom: 0; }
+.public-skip { position: absolute; top: -5rem; left: 1rem; padding: .5rem 1rem; background: white; z-index: 10; }
+.public-skip:focus { top: 1rem; }
+/* Home introduction and actions. */
+.public-hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2.5rem; align-items: center; padding-block: 4.5rem 3.5rem; }
+.public-eyebrow { text-transform: uppercase; letter-spacing: .13em; font-size: .72rem; font-weight: 700; color: var(--public-accent); margin-bottom: 1rem; }
+.public-lead { max-width: 36rem; color: var(--public-muted); font-size: 1.08rem; }
+.public-hero-art { background: var(--public-soft); border-radius: 50% 50% 1rem 1rem; overflow: hidden; padding: 2rem 0 1rem; }
+.public-hero-art img { width: 100%; height: auto; }
+.public-hero-art p { text-align: center; font-family: Georgia, serif; font-size: 1.25rem; }
+.public-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; align-items: center; }
+.public-page .public-button { display: inline-block; border: 1px solid var(--public-accent); border-radius: .35rem; background: var(--public-accent); color: white; padding: .75rem 1.15rem; text-decoration: none; font-weight: 600; cursor: pointer; text-align: center; white-space: normal; }
+.public-page .public-button:hover { background: var(--public-hover); color: white; }
+.public-page .public-button-secondary { background: transparent; color: var(--public-accent); }
+.public-page .public-button-secondary:hover { background: var(--public-soft); }
+.public-account-prompt { margin-top: 1.2rem; font-size: .9rem; color: var(--public-muted); }
+.public-intro { border-block: 1px solid var(--public-border); padding-block: 2rem; max-width: 52rem; }
+.public-intro p:last-child { color: var(--public-muted); margin-bottom: 0; }
+.public-section { padding-block: 2.5rem 1rem; }
+.public-section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.public-section-heading h2 { margin-bottom: 0; }
+.public-page-heading { max-width: 50rem; padding-block: 3.5rem 1.5rem; }
+.public-page-heading > p:not(.public-eyebrow) { color: var(--public-muted); font-size: 1.1rem; }
+/* Database-backed lesson cards. */
+.public-lesson-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+.public-lesson-card { background: var(--public-surface); border: 1px solid var(--public-border); border-radius: .7rem; overflow: hidden; display: flex; flex-direction: column; }
+.public-lesson-image { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; }
+.public-card-body { padding: 1.35rem; flex: 1; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.public-category { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--public-accent); }
+.public-card-body > p:not(.public-category) { color: var(--public-muted); }
+.public-card-body h3 { margin-bottom: .8rem; }
+.public-card-action { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--public-border); font-size: .9rem; }
+.public-guest-note { margin: .65rem 0 0; color: var(--public-muted); font-size: .85rem; }
+.public-notice { background: var(--public-soft); border: 1px solid var(--public-border); padding: 1.8rem; border-radius: .7rem; }
+.public-notice p:last-child { margin-bottom: 0; }
+/* Keep Web Forms filters and postbacks; only their presentation changes. */
+.public-filters { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; background: var(--public-soft); padding: 1.5rem; border-radius: .65rem; }
+.public-field { display: grid; gap: .4rem; flex: 1 1 12rem; min-width: 0; }
+.public-search-field { flex: 2 1 20rem; }
+.public-field label { font-size: .9rem; font-weight: 600; }
+.public-field input, .public-field select { width: 100%; min-height: 3.25rem; padding: .65rem .8rem; border: 1px solid #899b8b; border-radius: .3rem; color: var(--public-ink); background: var(--public-surface); }
+.public-clear { padding-block: .8rem; }
+.public-results-count { color: var(--public-muted); }
+/* About, existing preview page and Meal Builder teaser. */
+.public-about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; }
+.public-about-panel, .public-detail-card { background: var(--public-surface); border: 1px solid var(--public-border); padding: 2rem; border-radius: .65rem; }
+.public-about-panel p:last-child, .public-about-panel ul { color: var(--public-muted); margin-bottom: 0; }
+.public-about-panel ul { padding-left: 1.2rem; }
+.public-meal-teaser { background: var(--public-soft); border-radius: .7rem; padding: 2rem; display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2rem; }
+.public-meal-teaser > div:first-child { flex: 1 1 30rem; }
+.public-meal-teaser p:last-child { margin-bottom: 0; }
+.public-detail { max-width: 54rem; margin: 3rem auto; }
+.public-detail h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); }
+.public-detail-copy { line-height: 1.9; margin-block: 2rem; }
+.public-detail-message:empty { display: none; }
+@media (max-width: 900px) {
+    .public-hero { gap: 1rem; }
+    .public-lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .public-page header { align-items: start; gap: 1rem; padding: 1.3rem 4%; }
+    .public-page nav { gap: .65rem 1rem; }
+    .public-page nav a { font-size: .9rem; }
+    .public-hero { grid-template-columns: 1fr; padding-block: 2.5rem; }
+    .public-hero-art { max-width: 24rem; width: 100%; margin-inline: auto; }
+    .public-lesson-grid, .public-about-grid { grid-template-columns: 1fr; }
+    .public-filters { padding: 1rem; }
+    .public-filters .public-button { width: 100%; }
+    .public-page-heading { padding-top: 2.5rem; }
+    .public-about-panel, .public-detail-card, .public-meal-teaser { padding: 1.4rem; }
+}
