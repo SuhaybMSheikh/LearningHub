@@ -1,0 +1,56 @@
+@model LessonBrowseViewModel
+@{
+    ViewData["Title"] = "Browse lessons";
+}
+<section class="page-heading" aria-labelledby="browse-title">
+    <p class="eyebrow">Your next small step</p>
+    <h1 id="browse-title">Browse lessons</h1>
+    <p>Explore nutrition, meal planning, and practical food skills at your own pace.</p>
+</section>
+<!-- A GET form keeps filters bookmarkable and works without JavaScript. -->
+<form class="filter-form" method="get" asp-controller="Lessons" asp-action="Index" role="search">
+    <div class="field search-field">
+        <label for="search">Search lessons</label>
+        <input id="search" name="search" type="search" value="@Model.Search" placeholder="Try balanced, breakfast, or budget" />
+    </div>
+    <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+            <option value="">All categories</option>
+            @if (Model.Category.Length > 0 && !Model.Categories.Contains(Model.Category))
+            {
+                <option value="@Model.Category" selected>@Model.Category (no matching category)</option>
+            }
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category" selected="@(category == Model.Category)">@category</option>
+            }
+        </select>
+    </div>
+    <button class="button" type="submit">Find lessons</button>
+    <a class="clear-filters" asp-controller="Lessons" asp-action="Index">Clear filters</a>
+</form>
+<section class="section" aria-labelledby="results-title">
+    <div class="section-heading">
+        <h2 id="results-title">@(Model.Lessons.Count == 1 ? "1 lesson" : $"{Model.Lessons.Count} lessons")</h2>
+        <p class="muted">Public lesson previews</p>
+    </div>
+    @if (Model.Lessons.Count == 0)
+    {
+        <div class="empty-results">
+            <h3>No lessons found</h3>
+            <p>Try another keyword or category, or clear your filters to see all available lessons.</p>
+            <a asp-controller="Lessons" asp-action="Index">Clear filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="lesson-grid">
+            @foreach (var lesson in Model.Lessons)
+            {
+                <partial name="_LessonCard" model="lesson" />
+            }
+        </div>
+    }
+</section>
+

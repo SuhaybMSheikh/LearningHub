@@ -1,0 +1,46 @@
+@model IReadOnlyList<LessonCardViewModel>
+@{
+    ViewData["Title"] = "Learn to eat well";
+}
+<!-- Introduction and primary actions. -->
+<section class="hero" aria-labelledby="hero-title">
+    <div>
+        <p class="eyebrow">Learn a little. Plan a little. Eat well.</p>
+        <h1 id="hero-title">Good food habits<br />start with curiosity.</h1>
+        <p class="hero-copy">Make sense of nutrition and bring more confidence to your kitchen. Explore simple lessons on balanced meals, thoughtful shopping, and planning your week.</p>
+        <div class="button-row">
+            <a class="button" asp-controller="Lessons" asp-action="Index">Browse lessons <span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" asp-controller="Home" asp-action="About">Our learning mission</a>
+        </div>
+    </div>
+    <div class="hero-art">
+        <img src="~/images/nutrition.svg" alt="Illustration of a plate with vegetables, grains, and protein" width="600" height="360" />
+        <p>One meal. One small step.</p>
+    </div>
+</section>
+<section class="intro" aria-labelledby="intro-title">
+    <p class="eyebrow">Food knowledge for everyday life</p>
+    <h2 id="intro-title">Build your understanding, one lesson at a time.</h2>
+    <p>Start with the basics, explore practical ideas, and discover an approach to meal planning that fits your routine. Browse the lesson previews below to find your starting point.</p>
+</section>
+<!-- Featured summaries are loaded from the database. -->
+<section class="section" aria-labelledby="featured-title">
+    <div class="section-heading">
+        <div><p class="eyebrow">A place to begin</p><h2 id="featured-title">Featured lessons</h2></div>
+        <a asp-controller="Lessons" asp-action="Index">Explore all lessons →</a>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="empty-results">Lessons are on their way. Please check back soon.</p>
+    }
+    else
+    {
+        <div class="lesson-grid">
+            @foreach (var lesson in Model)
+            {
+                <partial name="_LessonCard" model="lesson" />
+            }
+        </div>
+    }
+</section>
+

@@ -1,0 +1,21 @@
+@model LessonCardViewModel
+<article class="lesson-card">
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <img class="lesson-image" src="@Url.Content(Model.ImageUrl)" alt="" width="600" height="360" loading="lazy" />
+    }
+    <div class="card-body">
+        <p class="category">@Model.Category</p>
+        <h3>@Model.Title</h3>
+        <p>@Model.Summary</p>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <p class="lesson-access">Login to view full lesson.</p>
+        }
+        else
+        {
+            <p class="lesson-access">Lesson preview only.</p>
+        }
+    </div>
+</article>
+

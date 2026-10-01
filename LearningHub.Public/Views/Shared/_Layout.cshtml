@@ -1,0 +1,51 @@
+@inject LearningHub.Public.Data.PublicPreview Preview
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Introductory lessons on nutrition, meal planning, and everyday food skills." />
+    <title>@ViewData["Title"] · LearningHub</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <!-- Shared public navigation. Account integration is a separate team feature. -->
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-icon" aria-hidden="true">L</span>LearningHub<span class="brand-topic">Nutrition &amp; meal planning</span></a>
+            <nav aria-label="Main navigation">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Lessons" asp-action="Index">Browse Lessons</a>
+                <a asp-controller="Home" asp-action="About">About</a>
+            </nav>
+            <div class="account-actions" aria-describedby="account-note">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <button type="button" disabled>Logout</button>
+                }
+                else
+                {
+                    <button type="button" disabled>Login</button>
+                    <button type="button" disabled>Register</button>
+                }
+                <small id="account-note">Account access coming soon</small>
+            </div>
+        </div>
+    </header>
+    <main id="main-content" class="container" tabindex="-1">
+        @if (Preview.Enabled)
+        {
+            <p class="draft-note preview-note" role="status"><strong>Visual preview</strong> · Showing six sample lessons. No database is connected and nothing is saved.</p>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <p><strong>LearningHub</strong> · Small lessons. Everyday food skills.</p>
+            <p>A student learning project · <a asp-controller="Home" asp-action="About">About this project</a></p>
+        </div>
+    </footer>
+</body>
+</html>
+
