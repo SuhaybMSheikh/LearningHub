@@ -69,7 +69,7 @@ $registration = New-Client
 $email = 'auth-check-' + [guid]::NewGuid().ToString('N') + '@learninghub.local'
 $created = $false
 try {
-    foreach ($path in ($adminPaths + $studentPaths + $legacyStudentPaths + @('/Account/Profile.aspx', '/Account/MyEnrollments.aspx'))) {
+    foreach ($path in ($adminPaths + $studentPaths + $legacyStudentPaths + @('/Account/Profile.aspx', '/Account/MyEnrollments.aspx', '/Account/MyProgress.aspx'))) {
         Check (Goes-To (Get-Page $guest $path) '/Account/Login.aspx') "Guests cannot access $path"
     }
     $r = Login $guest '' ''
@@ -81,6 +81,7 @@ try {
     $r = Get-Page $admin '/Admin/Dashboard.aspx'
     Check ((Read-Body $r) -match 'Welcome, Test Administrator' -and [int]$r.StatusCode -eq 200) 'Admin dashboard displays authenticated name'
     Check (Goes-To (Get-Page $admin '/Account/Login.aspx') '/Admin/Dashboard.aspx') 'Already signed-in admin is routed correctly'
+    Check ([int](Get-Page $admin '/Account/MyProgress.aspx').StatusCode -eq 200) 'Admin can view own progress'
     foreach ($path in $adminPaths) {
         Check ([int](Get-Page $admin $path).StatusCode -eq 200) "Admin can access $path"
     }
@@ -93,6 +94,7 @@ try {
         Check ([int](Get-Page $student $path).StatusCode -eq 200) "Student can access $path"
     }
     Check (Goes-To (Get-Page $student '/Students/Assessment.aspx') '/Students/Quiz.aspx') 'Older Assessment link opens quizzes'
+    Check ([int](Get-Page $student '/Account/MyProgress.aspx').StatusCode -eq 200) 'Student can view own progress'
     Check (Goes-To (Get-Page $student '/Students/AssessmentResult.aspx') '/Students/QuizResult.aspx') 'Older Assessment Result link opens saved results'
     foreach ($path in $adminPaths) {
         Check (Goes-To (Get-Page $student $path) '/Students/Dashboard.aspx') "Students cannot access $path"

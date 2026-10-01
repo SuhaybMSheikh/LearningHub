@@ -16,7 +16,8 @@ namespace LearningHub
             // Logged-in-only links
             hlLogout.Visible = isLoggedIn;
             hlProfile.Visible = isLoggedIn;
-            hlDashboard.Visible = isLoggedIn;
+            hlProgress.Visible = isLoggedIn;
+            hlDashboard.Visible = isLoggedIn && role == "Student";
             hlDashboard.NavigateUrl = AuthHelper.DashboardUrl(Session);
 
             hlAssessment.Visible = isLoggedIn && role == "Student";

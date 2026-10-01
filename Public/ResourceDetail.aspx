@@ -7,7 +7,7 @@
             <p><strong>Category:</strong> <asp:Literal ID="litCategory" runat="server" Mode="Encode" /></p>
             <p style="white-space: pre-wrap"><asp:Literal ID="litPreview" runat="server" Mode="Encode" /></p>
             <asp:Panel ID="pnlGuest" runat="server" Visible="false">
-                <p>Want to read the full lesson? <asp:HyperLink runat="server" NavigateUrl="~/Account/Register.aspx">Create an account</asp:HyperLink>
+                <p>Want to read the full lesson, take its quiz, and join the discussion? <asp:HyperLink runat="server" NavigateUrl="~/Account/Register.aspx">Create an account</asp:HyperLink>
                     or <asp:HyperLink runat="server" NavigateUrl="~/Account/Login.aspx">sign in</asp:HyperLink>.</p>
             </asp:Panel>
             <asp:Panel ID="pnlStudent" runat="server" Visible="false">

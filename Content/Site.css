@@ -1,7 +1,4 @@
-/* Owner: Member A - shared site-wide styling.
-   Demonstrates EXTERNAL CSS (this file). Add an example of INTERNAL CSS
-   (a <style> block on one .aspx page) and INLINE CSS (a style="" attribute
-   on one element) somewhere in the site to satisfy the brief's CSS requirement. */
+/* Shared site-wide styling. */
 
 * { box-sizing: border-box; }
 
@@ -40,6 +37,16 @@ nav a:hover {
 main {
     padding: 24px;
     min-height: 70vh;
+}
+
+main input, main select, main textarea {
+    max-width: 100%;
+}
+
+main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 footer {

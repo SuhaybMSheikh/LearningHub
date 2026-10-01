@@ -12,7 +12,7 @@
 <asp:Content ID="BodyBrowse" ContentPlaceHolderID="MainContent" runat="server">
     <section>
         <h1>Browse Lessons</h1>
-        <p>Explore a lesson preview, then sign in to read the full lesson and take its quiz.</p>
+        <p>Explore lesson previews by topic. Students can sign in to read full lessons, take quizzes, and join discussions.</p>
         <div class="lesson-filters">
             <asp:Label runat="server" AssociatedControlID="txtSearch" Text="Search" />
             <asp:TextBox ID="txtSearch" runat="server" MaxLength="100" placeholder="Title or category" />

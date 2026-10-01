@@ -8,8 +8,8 @@
         <h2>Our objectives</h2>
         <ul>
             <li>Let visitors browse lesson previews by topic.</li>
-            <li>Let registered students read full lessons and check their understanding with short quizzes.</li>
-            <li>Support student discussion and, in later phases, simple meal planning.</li>
+            <li>Let registered students read full lessons, mark them complete, and check their understanding with short quizzes.</li>
+            <li>Help students discuss lessons, build meal plans, and revisit their progress.</li>
         </ul>
         <p><asp:HyperLink runat="server" NavigateUrl="~/Public/Browse.aspx">Explore the lessons</asp:HyperLink></p>
     </section>

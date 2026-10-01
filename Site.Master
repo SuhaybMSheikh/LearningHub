@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>LearningHub</title>
-    <link rel="stylesheet" type="text/css" href="~/Content/Site.css" runat="server" />
+    <link rel="stylesheet" type="text/css" href="~/Content/Site.css?v=2" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
 </head>
 <body>
@@ -17,7 +17,7 @@
                  controlled in Site.Master.cs based on the logged-in role. -->
             <nav>
                 <asp:HyperLink ID="hlHome" runat="server" NavigateUrl="~/Public/Default.aspx">Home</asp:HyperLink>
-                <asp:HyperLink ID="hlBrowse" runat="server" NavigateUrl="~/Public/Browse.aspx">Browse Resources</asp:HyperLink>
+                <asp:HyperLink ID="hlBrowse" runat="server" NavigateUrl="~/Public/Browse.aspx">Browse Lessons</asp:HyperLink>
                 <asp:HyperLink ID="hlAbout" runat="server" NavigateUrl="~/Public/About.aspx">About</asp:HyperLink>
 
                 <asp:HyperLink ID="hlDashboard" runat="server" NavigateUrl="~/Students/Dashboard.aspx">Dashboard</asp:HyperLink>
@@ -27,6 +27,7 @@
                 <asp:HyperLink ID="hlAdmin" runat="server" NavigateUrl="~/Admin/Dashboard.aspx">Admin</asp:HyperLink>
 
                 <asp:HyperLink ID="hlProfile" runat="server" NavigateUrl="~/Account/Profile.aspx">My Profile</asp:HyperLink>
+                <asp:HyperLink ID="hlProgress" runat="server" NavigateUrl="~/Account/MyProgress.aspx">My Progress</asp:HyperLink>
                 <asp:HyperLink ID="hlLogin" runat="server" NavigateUrl="~/Account/Login.aspx">Login</asp:HyperLink>
                 <asp:HyperLink ID="hlRegister" runat="server" NavigateUrl="~/Account/Register.aspx">Register</asp:HyperLink>
                 <asp:HyperLink ID="hlLogout" runat="server" NavigateUrl="~/Account/Logout.aspx">Logout</asp:HyperLink>

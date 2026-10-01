@@ -16,6 +16,7 @@ Open `LearningHub.slnx` from the repository root in Visual Studio. The website p
 6. For local testing, run `Database/SeedTestAccounts.sql`. It inserts the accounts below without overwriting any existing accounts.
 7. Run `Database/SeedPhase3Lessons.sql` after an Admin account exists to add four lesson categories and nine sample lessons. Re-running it preserves existing lesson edits.
 8. Run Database/SeedPhase4Quizzes.sql after the lesson seed to add one quiz with three true/false questions for each sample lesson. Re-running it keeps existing edits and saved results.
+9. Run Database/SeedPhase5Foods.sql to add seven food categories and 40 sample foods. It is safe to rerun; existing food edits are preserved.
 
 | Role | Email | Password | Destination |
 |---|---|---|---|
@@ -64,10 +65,10 @@ Do not rerun `CreateDatabase.sql` on an existing database.
 - Required fields, password confirmation and length limits are enforced on the server as well as in the browser.
 - Passwords use PBKDF2-SHA256 with a random salt and 600,000 iterations. Existing SHA-256 hashes upgrade on successful login.
 - Signed Forms Authentication cookies establish identity. Roles are refreshed from the database on every page request.
-- All Admin and Students pages, plus Profile and My Enrollments, are protected centrally in `Global.asax.cs`.
+- All Admin and Students pages, plus Profile, My Progress and My Enrollments, are protected centrally in `Global.asax.cs`.
 - Five failed sign-ins for the same IP/email trigger a short backoff (in-memory, cleared on application restart).
 - Logout clears authentication and session data. Protected responses use no-store caching.
-- Before public deployment, use HTTPS and set `requireSSL="true"` on both `forms` and `httpCookies`; configure production error handling.
+- Before public deployment, use HTTPS and set `requireSSL="true"` on both `forms` and `httpCookies`; remove the local test accounts. Debug compilation is disabled and remote visitors do not see detailed errors.
 
 For this folder-based ASP.NET Web Site, start IIS Express:
 
@@ -86,7 +87,7 @@ accounts or consuming ID numbers.
 | Folder | Owner | Contents |
 |---|---|---|
 | `/Public` | Member A | Homepage, Browse, Resource Detail, About |
-| `/Account` | Member B | Register, Login, Logout, Profile, My Enrollments |
+| `/Account` | Member B | Register, Login, Logout, Profile, My Progress, My Enrollments |
 | `/Students` | Member C | Dashboard, Lesson Viewer, Quiz, Quiz Result, Meal Builder, My Meal Plans, Meal Plan Detail, Assessments, Discussions |
 | `/Admin` | Member D | Admin Dashboard, Manage Resources, Manage Quizzes, Manage Food, Manage Users, Manage Discussions |
 | `/App_Code` | Shared | `DBHelper.cs` (DB access), `AuthHelper.cs` (owned by Member B), `/Models` (POCOs matching the schema) |
@@ -102,7 +103,16 @@ accounts or consuming ID numbers.
 - The Student dashboard links to the lesson viewer, which reads full content from `LearningResources`.
 - Admin Manage Quizzes adds, edits and deletes lesson quizzes and true/false questions.
 - Students take quizzes from the lesson viewer or Quizzes page. Scores are saved as percentages in Submissions and can be reopened from My Quiz Results.
-- Discussion, food and meal-plan pages remain later-phase work.
+- Admin Manage Food adds, edits, lists and deletes food categories and food items. Foods used by saved plans can be edited but not deleted.
+- The Student Meal Builder adds foods by serving, shows live totals against general FDA Daily Values, and saves plans. My Meal Plans and Meal Plan Detail recalculate totals from current food values.
+- Admin and Student dashboards show live counts. Students can mark lessons complete and view recent plans and quiz scores.
+- My Profile lets a signed-in user update their own name and email; My Progress summarizes their own lessons, quizzes and plans.
+- Students can post and reply in lesson discussions. Admins can moderate posts and replies and manage user roles.
 
 The current project calls the roadmap's Lessons table `LearningResources`, LessonCategories `Categories`, and ManageLessons page `ManageResources.aspx`.
 The roadmap names Quizzes and QuizSubmissions; this project uses Assessments and Submissions.
+Phase 5 sample nutrition values are per 100 g from the USDA FoodData Central SR Legacy April 2018 dataset (each source FDC ID is in the seed script): https://fdc.nal.usda.gov/download-datasets/. The comparison values come from the FDA: https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels. The 2,000 kcal reference is a general guide and individual needs vary.
+
+## 5. Phase 7 review and report prep
+
+See [Docs/Phase7-Review.md](Docs/Phase7-Review.md) for the integration checks, report draft and screenshot checklist.
