@@ -1,0 +1,136 @@
+﻿# NutriLearn — Project Roadmap
+
+This roadmap breaks the build into phases. Each phase lists what every member does in their own section (`/Public`, `/Account` ["Login"], `/Student`, `/Admin`), so everyone can work in parallel without blocking each other. `/Account` (Login/Register/Logout) is front-loaded into Phases 1–2 since every other section depends on it working before they can add role checks — after that it only needs small touch-ups, so it isn't repeated in every phase.
+
+Commit and push at the end of every phase at minimum (ideally more often), and do a short integration check with the whole team before moving to the next phase.
+
+---
+
+## Phase 1 — Foundation & Skeleton
+
+**Goal:** Everyone can open the same shared project, every folder/page exists (even if empty), and the database structure is in place.
+
+**Shared (whole team, before splitting off):**
+- Confirm everyone is cloning and opening the **same** `.sln` from the shared GitHub repo (no separate per-member projects).
+- Finalize folder structure: `/Public`, `/Account`, `/Student`, `/Admin`, `/App_Code`.
+- Shared `Site.Master` layout created (header, nav placeholders, footer, `ContentPlaceHolder`).
+- `DBHelper.cs` and `AuthHelper.cs` created in `/App_Code` (connection handling, session helpers — logic filled in during Phase 2).
+
+| Area | Tasks |
+|---|---|
+| **/Public** (Member A) | Create stub pages: `Default.aspx` (Home), `Browse.aspx` (Browse Lessons), `About.aspx` — each wired to `Site.Master`, no real content yet. |
+| **/Account – "Login"** (Member B) | Create stub pages: `Register.aspx`, `Login.aspx`, `Logout.aspx` — wired to `Site.Master`, forms laid out but not yet functional. |
+| **/Student** (Member C) | Create stub pages: `Dashboard.aspx`, `LessonViewer.aspx`, `Quiz.aspx`, `QuizResult.aspx`, `MealBuilder.aspx`, `MyMealPlans.aspx`, `MealPlanDetail.aspx` — wired to `Site.Master`, no real content yet. |
+| **/Admin** (Member D) | Create stub pages: `Dashboard.aspx`, `ManageLessons.aspx`, `ManageFood.aspx` — wired to `Site.Master`. Also: write and run `CreateDatabase.sql` covering `Users`, `LessonCategories`, `Lessons`, `FoodCategories`, `FoodItems`, `Quizzes`, `Questions`, `QuizSubmissions`, `MealPlans`, `MealPlanItems`. |
+| **Database** | `Users`, `Lessons`, `LessonCategories`, `FoodItems`, `FoodCategories`, `Quizzes`, `Questions`, `QuizSubmissions`, `MealPlans`, `MealPlanItems` all created (empty is fine for now). |
+
+**Exit criteria:** solution builds with zero errors, every page loads (even blank), nav bar links to every page without 404s.
+
+---
+
+## Phase 2 — Authentication & Role-Based Authorization
+
+**Goal:** Register/Login/Logout fully work, and every section can check "who is this visitor" before anything else is built.
+
+| Area | Tasks |
+|---|---|
+| **/Account – "Login"** (Member B) | Build `Register.aspx.cs` (insert into `Users`, hash password, validation). Build `Login.aspx.cs` (credential check, `AuthHelper.LogIn`, session role set). Build `Logout.aspx.cs` (`AuthHelper.LogOut`). Add `RequiredFieldValidator`/`RegularExpressionValidator`/`CompareValidator` to both forms (satisfies the **Validation: Register/Login** minimum feature). |
+| **Shared** | Finalize `AuthHelper.cs`: `IsLoggedIn()`, `GetCurrentUserRole()`, `HashPassword()`. Update `Site.Master.cs` to show/hide nav links by role (Guest / Student / Admin) — this is the **Security: Guest/Student/Admin authorization** minimum feature. |
+| **/Public** (Member A) | No auth changes needed — Public pages stay open to everyone. Start writing real Home/About content. |
+| **/Student** (Member C) | Add a login-required check at the top of every Student page's `Page_Load` (`if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");`). No real content yet — just the guard. |
+| **/Admin** (Member D) | Add an Admin-only check at the top of every Admin page's `Page_Load` (redirect if `GetCurrentUserRole() != "Admin"`). No real content yet — just the guard. |
+
+**Exit criteria:** can register a new account, log in, get redirected correctly, and confirm a Student account **cannot** load any `/Admin` page by typing the URL directly.
+
+---
+
+## Phase 3 — Public Browsing & Lesson Content
+
+**Goal:** Guests can browse real lesson content; Admin can manage it.
+
+| Area | Tasks |
+|---|---|
+| **/Public** (Member A) | `Browse.aspx`: live `GridView`/list of `Lessons` + `LessonCategories` from the database, with search/filter. Lesson preview behavior (teaser + "register to read more" if not logged in). Finalize `About.aspx` content (mission/objectives — reusable in the proposal report). Confirm HTML5 semantic elements and at least one example each of external/internal/inline CSS somewhere on these pages. |
+| **/Admin** (Member D) | `ManageLessons.aspx`: full CRUD (Insert/Update/Delete/Display) for `Lessons` and `LessonCategories`. Add server-side validation on the add/edit form (**Validation: Admin forms** minimum feature, started here). |
+| **/Student** (Member C) | `LessonViewer.aspx`: pulls full lesson content by `LessonID` from the database. `Dashboard.aspx`: basic welcome message + quick links (real stats come later). |
+| **Database** | `Lessons`/`LessonCategories` actively read/written; seed 8–10 real lessons via the new admin CRUD screen. |
+
+**Exit criteria:** a lesson added through `/Admin/ManageLessons.aspx` immediately appears on `/Public/Browse.aspx` and is readable in full on `/Student/LessonViewer.aspx`.
+
+---
+
+## Phase 4 — Quizzes & Assessments
+
+**Goal:** Students can take a quiz tied to a lesson and get a saved, scored result.
+
+| Area | Tasks |
+|---|---|
+| **/Student** (Member C) | `Quiz.aspx`: load `Questions` for a given `QuizID`, capture answers, calculate score. `QuizResult.aspx`: show the score, insert a row into `QuizSubmissions`. |
+| **/Admin** (Member D) | Add a lightweight "Manage Quizzes/Questions" screen (can live inside `ManageLessons.aspx` as a linked sub-section, or its own page) so quiz content doesn't have to be seeded by hand in SQL — Insert/Update/Delete for `Quizzes` and `Questions`. |
+| **/Public** (Member A) | No new build — polish/consistency pass on Home/Browse/About based on feedback from testing so far. |
+| **Database** | `Quizzes`, `Questions`, `QuizSubmissions` actively used; each seeded lesson gets 3–5 questions. |
+
+**Exit criteria:** a question added by Admin appears in the matching quiz on the Student side, and a submitted score is retrievable afterward (e.g., visible later on the Dashboard or Admin stats).
+
+---
+
+## Phase 5 — Meal Builder (Virtual Lab) & Food Database CRUD
+
+**Goal:** The centrepiece interactive feature works end-to-end, fully backed by Admin-managed data.
+
+| Area | Tasks |
+|---|---|
+| **/Admin** (Member D) | `ManageFood.aspx`: full CRUD (Insert/Update/Delete/Display) for `FoodItems`/`FoodCategories` — this is the **CRUD: Lessons + Food items fully CRUD** minimum feature, now satisfied on both sides. Seed 30–50 real foods with accurate calorie/macro values. |
+| **/Student** (Member C) | `MealBuilder.aspx`: browse `FoodItems` by category, add items to a running "plate," live-calculate total calories/protein/carbs/fat, compare against recommended daily values, save as a `MealPlan` (+ `MealPlanItems`). `MyMealPlans.aspx` and `MealPlanDetail.aspx`: list and re-view saved plans (nutrition recomputed live, not frozen). Add input validation (e.g., servings must be a positive number) — this is the **Validation: Meal Builder** minimum feature. |
+| **/Public** (Member A) | Optional: add a short "see how the Meal Builder works" teaser/screenshot on the Home page to strengthen the pitch for guests to register. |
+| **Database** | `FoodItems`, `FoodCategories`, `MealPlans`, `MealPlanItems` actively used. |
+
+**Exit criteria:** adding/editing a food item in `/Admin/ManageFood.aspx` is immediately reflected in the `/Student/MealBuilder.aspx` food list and in the nutrition totals of any plan that uses it.
+
+---
+
+## Phase 6 — Admin Dashboard, Progress, & Optional Stretch Features
+
+**Goal:** Tie the loose ends together — dashboards that show real data, plus any stretch features if time allows.
+
+| Area | Tasks |
+|---|---|
+| **/Admin** (Member D) | `Dashboard.aspx`: live stats pulled from the database (total users, total submissions, total meal plans, most-used foods, etc.). *Stretch (if time allows):* `ManageUsers.aspx`, `ModerateDiscussions.aspx`. |
+| **/Student** (Member C) | Finish `Dashboard.aspx` with real progress data (lessons completed, quizzes taken, average score, recent meal plans). *Stretch (if time allows):* Discussion board (`Discussion.aspx`, `PostDetail.aspx`). |
+| **/Public** (Member A) | Final content pass on Home/Browse/About; confirm all guest-facing navigation and locked-content prompts are consistent. |
+| **/Account – "Login"** (Member B) | `Profile.aspx` / `MyProgress.aspx` (if not already built) — logged-in user's own details and summary. Help wherever another section needs a hand, since this section needs the least ongoing work by this point. |
+
+**Exit criteria:** every dashboard shows real, live numbers — nothing hardcoded or placeholder.
+
+---
+
+## Phase 7 — Integration, Security Review, Testing & Documentation Prep
+
+**Goal:** The whole site works as one coherent product, is reasonably secure, and you have everything needed to write the report.
+
+**Whole team, together:**
+- Full walkthrough of the guest → register → login → student actions → admin actions flow, testing as a group.
+- Confirm every page uses **parameterised queries** (no string-concatenated SQL anywhere) — review each member's section.
+- Confirm passwords are hashed, never stored/displayed in plain text.
+- Try accessing `/Admin` and `/Student` pages while logged out, and `/Admin` pages while logged in as a Student — confirm every one correctly redirects.
+- Check every nav link and button across all four sections for dead links or mismatched routes.
+- Responsive/layout check on a few screen sizes.
+- Take screenshots of every major page for the report's User Guidance section.
+- Each member drafts the Implementation discussion for their own section, and contributes their part to the Requirement Specification, Design & Modelling (ERD/wireframes), and Conclusion.
+
+**Exit criteria:** ready to submit — site runs cleanly from a fresh clone + fresh database, no broken links, no unguarded pages, documentation drafted alongside the working system.
+
+---
+
+## Quick Reference — Minimum Feature Checklist
+
+| Area | Minimum Feature | Delivered In |
+|---|---|---|
+| Public | Home, Browse Lessons, About | Phase 1 (stub) → Phase 3 (real) |
+| Authentication | Register, Login, Logout | Phase 1 (stub) → Phase 2 (real) |
+| Student | Dashboard, Lesson Viewer, Quiz, Meal Builder, My Meal Plans | Phase 1 (stub) → Phases 3–6 (real) |
+| Admin | Dashboard, Manage Lessons, Manage Food | Phase 1 (stub) → Phases 3, 5, 6 (real) |
+| Database | Users, Lessons, Foods, Quizzes, MealPlans | Phase 1 (created) → Phases 2–5 (populated/used) |
+| Security | Guest / Student / Admin authorization | Phase 2 |
+| CRUD | Lessons + Food items fully CRUD | Phases 3 & 5 |
+| Validation | Register/Login + Admin forms + Meal Builder | Phases 2, 3, 5 |
