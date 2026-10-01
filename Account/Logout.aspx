@@ -10,7 +10,7 @@
     <h2>Logout</h2>
 
     <asp:Panel ID="pnlContent" runat="server">
-        <p><em>TODO (Member B): build this page's UI here.</em></p>
+        <p>Signing you out...</p>
     </asp:Panel>
 
 </asp:Content>

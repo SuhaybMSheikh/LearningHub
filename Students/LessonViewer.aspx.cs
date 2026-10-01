@@ -36,6 +36,14 @@ namespace LearningHub.Students
             litContent.Text = string.IsNullOrWhiteSpace(content)
                 ? "This lesson has no content yet."
                 : content;
+            object quizId = DBHelper.ExecuteScalar(
+                "SELECT TOP 1 AssessmentID FROM Assessments WHERE ResourceID = @LessonID AND EXISTS (SELECT 1 FROM Questions WHERE Questions.AssessmentID = Assessments.AssessmentID)",
+                new SqlParameter("@LessonID", lessonId));
+            if (quizId != null)
+            {
+                hlQuiz.NavigateUrl = "~/Students/Quiz.aspx?QuizID=" + quizId;
+                hlQuiz.Visible = true;
+            }
         }
 
         private void ShowLessonList()

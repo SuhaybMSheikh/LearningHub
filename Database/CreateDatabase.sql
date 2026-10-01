@@ -80,6 +80,35 @@ CREATE TABLE Comments (
     Content         NVARCHAR(MAX)   NOT NULL,
     DatePosted      DATETIME        NOT NULL DEFAULT GETDATE()
 );
+CREATE TABLE FoodCategories (
+    FoodCategoryID INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryName NVARCHAR(100) NOT NULL
+);
+
+CREATE TABLE FoodItems (
+    FoodItemID INT IDENTITY(1,1) PRIMARY KEY,
+    FoodCategoryID INT NOT NULL FOREIGN KEY REFERENCES FoodCategories(FoodCategoryID),
+    FoodName NVARCHAR(150) NOT NULL,
+    ServingDescription NVARCHAR(100) NULL,
+    Calories DECIMAL(10,2) NOT NULL DEFAULT 0,
+    ProteinGrams DECIMAL(10,2) NOT NULL DEFAULT 0,
+    CarbsGrams DECIMAL(10,2) NOT NULL DEFAULT 0,
+    FatGrams DECIMAL(10,2) NOT NULL DEFAULT 0
+);
+
+CREATE TABLE MealPlans (
+    MealPlanID INT IDENTITY(1,1) PRIMARY KEY,
+    UserID VARCHAR(10) NOT NULL FOREIGN KEY REFERENCES Users(UserID),
+    PlanName NVARCHAR(150) NOT NULL,
+    DateCreated DATETIME NOT NULL DEFAULT GETDATE()
+);
+
+CREATE TABLE MealPlanItems (
+    MealPlanItemID INT IDENTITY(1,1) PRIMARY KEY,
+    MealPlanID INT NOT NULL FOREIGN KEY REFERENCES MealPlans(MealPlanID),
+    FoodItemID INT NOT NULL FOREIGN KEY REFERENCES FoodItems(FoodItemID),
+    Servings DECIMAL(8,2) NOT NULL CHECK (Servings > 0)
+);
 GO
 
 -- For local testing, run SeedTestAccounts.sql after creating these tables.

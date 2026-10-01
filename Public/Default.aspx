@@ -4,13 +4,11 @@
 </asp:Content>
 
 <asp:Content ID="BodyDefault" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- Owner: Member A -->
-    <!-- Purpose: Landing page - highlights the platform and links into Browse. -->
-
-    <h2>Home</h2>
-
-    <asp:Panel ID="pnlContent" runat="server">
-        <p><em>TODO (Member A): build this page's UI here.</em></p>
-    </asp:Panel>
-
+    <section>
+        <h1>Welcome to LearningHub</h1>
+        <p>Find learning resources, try short lesson quizzes and join student discussions.</p>
+        <p>Browse what is available, then create an account to use the student pages.</p>
+        <p><asp:HyperLink runat="server" NavigateUrl="~/Public/Browse.aspx">Browse resources</asp:HyperLink>
+           or <asp:HyperLink runat="server" NavigateUrl="~/Account/Register.aspx">create an account</asp:HyperLink>.</p>
+    </section>
 </asp:Content>

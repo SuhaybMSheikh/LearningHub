@@ -364,3 +364,5 @@ App_Data/Backups/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+/PrecompiledWeb/

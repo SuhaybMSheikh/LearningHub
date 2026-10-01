@@ -1,6 +1,6 @@
 using System;
 
-namespace LearningHub.Member
+namespace LearningHub.Students
 {
     // Owner: Member C
     // Purpose: Shows one DiscussionPost plus its Comments; lets members reply.

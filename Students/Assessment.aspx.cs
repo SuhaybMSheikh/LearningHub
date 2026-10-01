@@ -1,19 +1,18 @@
 using System;
 
-namespace LearningHub.Member
+namespace LearningHub.Students
 {
-    // Owner: Member C
-    // Purpose: Loads Questions for an AssessmentID and lets the member submit answers.
+    // Keeps older Assessment links working with the Quiz page.
     public partial class Assessment : System.Web.UI.Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
-
-            if (!IsPostBack)
-            {
-                // TODO (Member C): load initial data from DBHelper here.
-            }
+            int id;
+            string url = "~/Students/Quiz.aspx";
+            if (int.TryParse(Request.QueryString["AssessmentID"], out id) && id > 0)
+                url += "?QuizID=" + id;
+            Response.Redirect(url);
         }
     }
 }

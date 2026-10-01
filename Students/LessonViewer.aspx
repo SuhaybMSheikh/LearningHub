@@ -17,6 +17,7 @@
     <asp:Panel ID="pnlLesson" runat="server" Visible="false">
         <h3><asp:Literal ID="litTitle" runat="server" Mode="Encode" /></h3>
         <p style="white-space: pre-wrap"><asp:Literal ID="litContent" runat="server" Mode="Encode" /></p>
+        <p><asp:HyperLink ID="hlQuiz" runat="server" Visible="false">Take this lesson's quiz</asp:HyperLink></p>
     </asp:Panel>
 
     <asp:Label ID="lblMessage" runat="server" />

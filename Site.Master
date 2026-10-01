@@ -18,9 +18,10 @@
             <nav>
                 <asp:HyperLink ID="hlHome" runat="server" NavigateUrl="~/Public/Default.aspx">Home</asp:HyperLink>
                 <asp:HyperLink ID="hlBrowse" runat="server" NavigateUrl="~/Public/Browse.aspx">Browse Resources</asp:HyperLink>
+                <asp:HyperLink ID="hlAbout" runat="server" NavigateUrl="~/Public/About.aspx">About</asp:HyperLink>
 
                 <asp:HyperLink ID="hlDashboard" runat="server" NavigateUrl="~/Students/Dashboard.aspx">Dashboard</asp:HyperLink>
-                <asp:HyperLink ID="hlAssessment" runat="server" NavigateUrl="~/Students/Assessment.aspx">Assessments</asp:HyperLink>
+                <asp:HyperLink ID="hlAssessment" runat="server" NavigateUrl="~/Students/Quiz.aspx">Quizzes</asp:HyperLink>
                 <asp:HyperLink ID="hlDiscussion" runat="server" NavigateUrl="~/Students/Discussion.aspx">Discussions</asp:HyperLink>
 
                 <asp:HyperLink ID="hlAdmin" runat="server" NavigateUrl="~/Admin/Dashboard.aspx">Admin</asp:HyperLink>

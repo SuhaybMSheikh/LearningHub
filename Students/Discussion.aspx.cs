@@ -1,6 +1,6 @@
 using System;
 
-namespace LearningHub.Member
+namespace LearningHub.Students
 {
     // Owner: Member C
     // Purpose: Lists DiscussionPosts for a resource; lets members create a new post.
@@ -8,9 +8,7 @@ namespace LearningHub.Member
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // TODO (Member C): add role/session checks here if this page requires
-            // login, e.g.:
-            // if (!AuthHelper.IsLoggedIn(Session)) { Response.Redirect("~/Account/Login.aspx"); }
+            if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
 
             if (!IsPostBack)
             {

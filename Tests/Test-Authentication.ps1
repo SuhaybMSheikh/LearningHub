@@ -1,6 +1,7 @@
 # Run using PowerShell 7 while IIS Express is serving the site.
 # Uses the two local development accounts from Database/SeedTestAccounts.sql.
-param([string]$BaseUrl = 'http://localhost:5088', [switch]$ExistingAccountsOnly)
+param([string]$BaseUrl = 'http://localhost:5088', [switch]$ExistingAccountsOnly,
+    [string]$DatabaseConnectionString = 'Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $script:checks = 0
@@ -55,6 +56,12 @@ function Goes-To($response, $path) {
     return [int]$response.StatusCode -eq 302 -and $response.Headers.Location.OriginalString -eq $path
 }
 
+$adminPaths = @('/Admin/Dashboard.aspx', '/Admin/ManageUsers.aspx', '/Admin/ManageResources.aspx',
+    '/Admin/ManageDiscussions.aspx', '/Admin/ManageFood.aspx', '/Admin/ManageQuizzes.aspx')
+$studentPaths = @('/Students/Dashboard.aspx', '/Students/LessonViewer.aspx', '/Students/Quiz.aspx',
+    '/Students/QuizResult.aspx', '/Students/MealBuilder.aspx', '/Students/MyMealPlans.aspx',
+    '/Students/MealPlanDetail.aspx', '/Students/Discussion.aspx', '/Students/PostDetail.aspx')
+$legacyStudentPaths = @('/Students/Assessment.aspx', '/Students/AssessmentResult.aspx')
 $guest = New-Client
 $admin = New-Client
 $student = New-Client
@@ -62,10 +69,7 @@ $registration = New-Client
 $email = 'auth-check-' + [guid]::NewGuid().ToString('N') + '@learninghub.local'
 $created = $false
 try {
-    foreach ($path in @('/Admin/Dashboard.aspx', '/Admin/ManageUsers.aspx', '/Admin/ManageResources.aspx',
-        '/Admin/ManageDiscussions.aspx', '/Students/Dashboard.aspx', '/Students/Assessment.aspx',
-        '/Students/AssessmentResult.aspx', '/Students/Discussion.aspx', '/Students/PostDetail.aspx',
-        '/Account/Profile.aspx', '/Account/MyEnrollments.aspx')) {
+    foreach ($path in ($adminPaths + $studentPaths + $legacyStudentPaths + @('/Account/Profile.aspx', '/Account/MyEnrollments.aspx'))) {
         Check (Goes-To (Get-Page $guest $path) '/Account/Login.aspx') "Guests cannot access $path"
     }
     $r = Login $guest '' ''
@@ -77,12 +81,20 @@ try {
     $r = Get-Page $admin '/Admin/Dashboard.aspx'
     Check ((Read-Body $r) -match 'Welcome, Test Administrator' -and [int]$r.StatusCode -eq 200) 'Admin dashboard displays authenticated name'
     Check (Goes-To (Get-Page $admin '/Account/Login.aspx') '/Admin/Dashboard.aspx') 'Already signed-in admin is routed correctly'
+    foreach ($path in $adminPaths) {
+        Check ([int](Get-Page $admin $path).StatusCode -eq 200) "Admin can access $path"
+    }
     $r = Login $student 'student.test@learninghub.local' 'StudentTest!2026'
     Check (Goes-To $r '/Students/Dashboard.aspx') 'Student login redirects to student dashboard'
     $r = Get-Page $student '/Students/Dashboard.aspx'
     $html = Read-Body $r
     Check ($html -match 'Welcome, Test Student' -and $html -notmatch 'id="hlAdmin"') 'Student dashboard and navigation reflect student role'
-    foreach ($path in @('/Admin/Dashboard.aspx','/Admin/ManageUsers.aspx','/Admin/ManageResources.aspx','/Admin/ManageDiscussions.aspx')) {
+    foreach ($path in $studentPaths) {
+        Check ([int](Get-Page $student $path).StatusCode -eq 200) "Student can access $path"
+    }
+    Check (Goes-To (Get-Page $student '/Students/Assessment.aspx') '/Students/Quiz.aspx') 'Older Assessment link opens quizzes'
+    Check (Goes-To (Get-Page $student '/Students/AssessmentResult.aspx') '/Students/QuizResult.aspx') 'Older Assessment Result link opens saved results'
+    foreach ($path in $adminPaths) {
         Check (Goes-To (Get-Page $student $path) '/Students/Dashboard.aspx') "Students cannot access $path"
     }
     Check ($r.Headers.CacheControl.NoStore) 'Authenticated pages are not cached'
@@ -125,7 +137,7 @@ finally {
     $guest.Dispose(); $admin.Dispose(); $student.Dispose(); $registration.Dispose()
     if ($created) {
         # Delete only the uniquely named disposable account created by this run.
-        $connection = [System.Data.SqlClient.SqlConnection]::new('Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True')
+        $connection = [System.Data.SqlClient.SqlConnection]::new($DatabaseConnectionString)
         try {
             $connection.Open()
             $command = $connection.CreateCommand()

@@ -1,4 +1,4 @@
-<%@ Page Title="Post Detail" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="PostDetail.aspx.cs" Inherits="LearningHub.Member.PostDetail" %>
+<%@ Page Title="Post Detail" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="PostDetail.aspx.cs" Inherits="LearningHub.Students.PostDetail" %>
 
 <asp:Content ID="HeadPostDetail" ContentPlaceHolderID="HeadContent" runat="server">
 </asp:Content>

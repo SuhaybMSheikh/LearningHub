@@ -1,16 +1,16 @@
 <%@ Page Title="About" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="About.aspx.cs" Inherits="LearningHub.Public.About" %>
 
-<asp:Content ID="HeadAbout" ContentPlaceHolderID="HeadContent" runat="server">
-</asp:Content>
-
 <asp:Content ID="BodyAbout" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- Owner: Member A -->
-    <!-- Purpose: Static info page about the platform (objectives/mission from the proposal report). -->
-
-    <h2>About</h2>
-
-    <asp:Panel ID="pnlContent" runat="server">
-        <p><em>TODO (Member A): build this page's UI here.</em></p>
-    </asp:Panel>
-
+    <section>
+        <h1>About LearningHub</h1>
+        <h2>Our mission</h2>
+        <p>LearningHub helps students find clear lessons about food and everyday wellbeing in one place. It is a university group project designed to make learning practical and easy to revisit.</p>
+        <h2>Our objectives</h2>
+        <ul>
+            <li>Let visitors browse lesson previews by topic.</li>
+            <li>Let registered students read full lessons and check their understanding with short quizzes.</li>
+            <li>Support student discussion and, in later phases, simple meal planning.</li>
+        </ul>
+        <p><asp:HyperLink runat="server" NavigateUrl="~/Public/Browse.aspx">Explore the lessons</asp:HyperLink></p>
+    </section>
 </asp:Content>
