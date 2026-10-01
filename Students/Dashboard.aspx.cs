@@ -2,7 +2,8 @@ using System;
 
 namespace LearningHub.Students
 {
-    // Student dashboard welcome.
+    // Owner: Member C
+    // Purpose: Landing page after login for Members - summary of enrollments, recent activity.
     public partial class Dashboard : System.Web.UI.Page
     {
         protected void Page_Load(object sender, EventArgs e)

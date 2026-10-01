@@ -1,19 +1,18 @@
-<%@ Page Title="Student Dashboard" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Dashboard.aspx.cs" Inherits="LearningHub.Students.Dashboard" %>
-
-<asp:Content ID="DashboardContent" ContentPlaceHolderID="MainContent" runat="server">
-    <h2>Student Dashboard</h2>
-    <p><asp:Label ID="lblWelcome" runat="server" /></p>
-
-    <nav aria-label="Student pages">
-        <ul>
-            <li><a href="Dashboard.aspx">Dashboard</a></li>
-            <li><asp:HyperLink ID="hlBrowseLessons" runat="server" NavigateUrl="~/Public/Browse.aspx">Browse Lessons</asp:HyperLink></li>
-            <li><a href="LessonViewer.aspx">Lesson Viewer</a></li>
-            <li><a href="Quiz.aspx">Quiz</a></li>
-            <li><a href="QuizResult.aspx">Quiz Result</a></li>
-            <li><a href="MealBuilder.aspx">Meal Builder</a></li>
-            <li><a href="MyMealPlans.aspx">My Meal Plans</a></li>
-            <li><a href="MealPlanDetail.aspx">Meal Plan Detail</a></li>
-        </ul>
-    </nav>
+<%@ Page Title="Student dashboard" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Dashboard.aspx.cs" Inherits="LearningHub.Students.Dashboard" %>
+<asp:Content ID="HeadDashboard" ContentPlaceHolderID="HeadContent" runat="server">
+    <link href="../Content/Account.css" rel="stylesheet" />
+</asp:Content>
+<asp:Content ID="BodyDashboard" ContentPlaceHolderID="MainContent" runat="server">
+    <section class="dashboard-shell">
+        <div class="dashboard-heading">
+            <span class="eyebrow">STUDENT DASHBOARD</span>
+            <h1>Welcome, <%: LearningHub.AuthHelper.GetCurrentUserName(Session) %>.</h1>
+            <p>Your space to explore, practise and connect. What would you like to learn today?</p>
+        </div>
+        <div class="dashboard-grid">
+            <asp:HyperLink runat="server" NavigateUrl="~/Public/Browse.aspx" CssClass="dashboard-card"><span class="card-number">01</span><h2>Browse resources &rarr;</h2><p>Discover something new and continue learning.</p></asp:HyperLink>
+            <asp:HyperLink runat="server" NavigateUrl="~/Students/Assessment.aspx" CssClass="dashboard-card"><span class="card-number">02</span><h2>Assessments &rarr;</h2><p>Put what you have learned into practice.</p></asp:HyperLink>
+            <asp:HyperLink runat="server" NavigateUrl="~/Students/Discussion.aspx" CssClass="dashboard-card"><span class="card-number">03</span><h2>Discussions &rarr;</h2><p>Ask questions and exchange ideas.</p></asp:HyperLink>
+        </div>
+    </section>
 </asp:Content>

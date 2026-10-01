@@ -20,10 +20,74 @@ project file, do this instead (~5 minutes, one-time setup, any one member can do
 ## 2. Setting up the database
 
 1. In **SQL Server Management Studio** (or Visual Studio's SQL Server Object Explorer), connect to your LocalDB/SQL Server instance.
-2. Create a new database (e.g. `LearningHubDB`).
-3. Run `Database/CreateDatabase.sql` against it.
+2. Create a database named `WAPP_G4`.
+3. Run `Database/CreateDatabase.sql` against it once. If the tables already exist, do not rerun this schema script.
 4. Update the connection string in `Web.config` to point to your instance.
-5. Log in with the seeded admin account (`admin@learninghub.local`) — but first replace the placeholder `PasswordHash` value with the output of `AuthHelper.HashPassword("yourpassword")` so it actually matches what the Login page checks against.
+5. For local testing, run `Database/SeedTestAccounts.sql`. It inserts the accounts below without overwriting any existing accounts.
+
+| Role | Email | Password | Destination |
+|---|---|---|---|
+| Admin | admin.test@learninghub.local | AdminTest!2026 | `Admin/Dashboard.aspx` |
+| Student | student.test@learninghub.local | StudentTest!2026 | `Students/Dashboard.aspx` |
+
+Open `Account/Login.aspx` to sign in with either account. Registration at
+`Account/Register.aspx` always creates a Student; there is no public admin registration.
+The `Students` folder contains the student area; old Member database roles are treated as Student.
+These accounts are for local testing only; remove them before publishing.
+For existing databases with the original `admin@learninghub.local` placeholder,
+run `Database/RepairOriginalAdmin.sql`. It repairs only the original ID 001
+admin when its password hash is still literally `changeme`; its local test
+password becomes `AdminTest!2026`. Already configured passwords are untouched.
+
+`UserID` itself is a `VARCHAR(10)` primary key storing `001`, `002`, `003`,
+etc.; there is no separate display-code column. SQL Server's `UserIdSequence`
+allocates each new number with an increment of one, and the database default
+pads it to at least three digits: `009 → 010`, `099 → 100`, `999 → 1000`.
+Application sessions, models, and all user foreign keys use the same string IDs.
+Use `ORDER BY CONVERT(INT, UserID)` when numeric ordering matters.
+Deleted accounts or failed inserts can still leave gaps; existing accounts are not renumbered.
+
+The initial test-account gap was corrected once using `Database/RepairUserIdGap.sql`:
+the existing account `005` became `004`, its references were updated, and the
+next ID was set to `005`. The authentication cookie name was changed to require
+a fresh login after this correction. Do not rerun this one-time script or
+automatically renumber accounts after deletions.
+
+For an existing database, back it up and stop web traffic, then run:
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -v ApplyChanges=0 -i Database/MigrateUserIds.sql
+sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -v ApplyChanges=1 -i Database/MigrateUserIds.sql
+```
+
+The first command validates and rolls back. The second preserves all account data,
+converts the existing keys and their references, removes the former display-code
+column, and initializes the next ID to the greatest existing number plus one.
+Do not rerun `CreateDatabase.sql` on an existing database.
+
+### Account implementation and testing
+
+- Names are trimmed and limited to 2–100 characters; emails are validated, normalized and checked for duplicates.
+- Passwords require 10–128 characters, uppercase and lowercase letters, a number and a symbol.
+- Required fields, password confirmation and length limits are enforced on the server as well as in the browser.
+- Passwords use PBKDF2-SHA256 with a random salt and 600,000 iterations. Existing SHA-256 hashes upgrade on successful login.
+- Signed Forms Authentication cookies establish identity. Roles are refreshed from the database on every page request.
+- All Admin and Students pages, plus Profile and My Enrollments, are protected centrally in `Global.asax.cs`.
+- Five failed sign-ins for the same IP/email trigger a short backoff (in-memory, cleared on application restart).
+- Logout clears authentication and session data. Protected responses use no-store caching.
+- Before public deployment, use HTTPS and set `requireSSL="true"` on both `forms` and `httpCookies`; configure production error handling.
+
+For this folder-based ASP.NET Web Site, start IIS Express:
+
+```powershell
+& 'C:\Program Files\IIS Express\iisexpress.exe' "/path:$PWD" /port:5088 /systray:false
+```
+
+Then visit `http://localhost:5088/Account/Login.aspx`. In a second PowerShell 7
+terminal, run `./Tests/Test-Authentication.ps1`. The tests use LocalDB and the two
+seed accounts, and create then remove one uniquely named temporary student account.
+Add `-ExistingAccountsOnly` to check logins and authorization without creating
+accounts or consuming ID numbers.
 
 ## 3. Folder-to-owner map
 
@@ -31,7 +95,7 @@ project file, do this instead (~5 minutes, one-time setup, any one member can do
 |---|---|---|
 | `/Public` | Member A | Homepage, Browse, Resource Detail, About |
 | `/Account` | Member B | Register, Login, Logout, Profile, My Enrollments |
-| `/Member` | Member C | Dashboard, Assessment, Assessment Result, Discussion, Post Detail |
+| `/Students` | Member C | Dashboard, Assessment, Assessment Result, Discussion, Post Detail |
 | `/Admin` | Member D | Admin Dashboard, Manage Resources, Manage Users, Manage Discussions |
 | `/App_Code` | Shared | `DBHelper.cs` (DB access), `AuthHelper.cs` (owned by Member B), `/Models` (POCOs matching the schema) |
 | `Site.Master` / `Site.Master.cs` | Member A (build/style), all members (add their own nav links if needed) | Shared layout + role-based navigation |
@@ -45,7 +109,10 @@ project file, do this instead (~5 minutes, one-time setup, any one member can do
 - `Account/Login.aspx(.cs)` — credential check + session/role login
 - `Public/Browse.aspx(.cs)` — live GridView bound to a DB query, with search
 
-**Stubs** (every other `.aspx`/`.aspx.cs` pair) — each has:
+Login, registration, logout and both dashboard landing pages now have working account flows.
+The dashboards link to the other sections, whose feature implementations remain stubs.
+
+**Remaining stubs** — each has:
 - The page correctly wired to the shared `Site.Master`
 - A `Page_Load` with a `TODO` comment and (where relevant) a commented-out login-check line
 - An owner name and one-line purpose comment at the top, so it's obvious who builds what

@@ -7,7 +7,7 @@ namespace LearningHub
         protected void Page_Load(object sender, EventArgs e)
         {
             bool isLoggedIn = AuthHelper.IsLoggedIn(Session);
-            string role = AuthHelper.GetCurrentUserRole(Session); // "Guest" | "Member" | "Admin"
+            string role = AuthHelper.GetCurrentUserRole(Session);
 
             // Guest-only links
             hlLogin.Visible = !isLoggedIn;
@@ -17,13 +17,13 @@ namespace LearningHub
             hlLogout.Visible = isLoggedIn;
             hlProfile.Visible = isLoggedIn;
             hlDashboard.Visible = isLoggedIn;
+            hlDashboard.NavigateUrl = AuthHelper.DashboardUrl(Session);
 
-            // Member + Admin can use learning features
-            hlAssessment.Visible = (role == "Member" || role == "Admin");
-            hlDiscussion.Visible = (role == "Member" || role == "Admin");
+            hlAssessment.Visible = isLoggedIn && role == "Student";
+            hlDiscussion.Visible = isLoggedIn && role == "Student";
 
             // Admin-only
-            hlAdmin.Visible = (role == "Admin");
+            hlAdmin.Visible = isLoggedIn && role == "Admin";
         }
     }
 }

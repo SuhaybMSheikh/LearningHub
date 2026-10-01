@@ -8,7 +8,9 @@ namespace LearningHub.Member
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
+            // TODO (Member C): add role/session checks here if this page requires
+            // login, e.g.:
+            // if (!AuthHelper.IsLoggedIn(Session)) { Response.Redirect("~/Account/Login.aspx"); }
 
             if (!IsPostBack)
             {
