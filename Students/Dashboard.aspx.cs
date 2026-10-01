@@ -8,14 +8,12 @@ namespace LearningHub.Students
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // TODO (Member C): add role/session checks here if this page requires
-            // login, e.g.:
-            // if (!AuthHelper.IsLoggedIn(Session)) { Response.Redirect("~/Account/Login.aspx"); }
+            if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
 
-            if (!IsPostBack)
-            {
-                // TODO (Member C): load initial data from DBHelper here.
-            }
+            string name = AuthHelper.GetCurrentUserName(Session);
+            lblWelcome.Text = string.IsNullOrWhiteSpace(name)
+                ? "Welcome to your dashboard."
+                : "Welcome, " + Server.HtmlEncode(name) + "!";
         }
     }
 }

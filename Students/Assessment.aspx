@@ -1,4 +1,4 @@
-<%@ Page Title="Assessment" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Assessment.aspx.cs" Inherits="LearningHub.Students.Assessment" %>
+<%@ Page Title="Assessment" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Assessment.aspx.cs" Inherits="LearningHub.Member.Assessment" %>
 
 <asp:Content ID="HeadAssessment" ContentPlaceHolderID="HeadContent" runat="server">
 </asp:Content>

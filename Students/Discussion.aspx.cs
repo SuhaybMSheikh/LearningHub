@@ -1,6 +1,6 @@
 using System;
 
-namespace LearningHub.Students
+namespace LearningHub.Member
 {
     // Owner: Member C
     // Purpose: Lists DiscussionPosts for a resource; lets members create a new post.
