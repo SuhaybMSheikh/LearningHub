@@ -5,13 +5,21 @@
 -- Rename table/column names to fit your group's chosen topic if needed.
 -- =========================================================
 
+CREATE SEQUENCE dbo.UserIdSequence AS INT
+    START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE NO CACHE;
+GO
+
 CREATE TABLE Users (
-    UserID          INT IDENTITY(1,1) PRIMARY KEY,
+    UserID          VARCHAR(10) NOT NULL PRIMARY KEY
+                    CONSTRAINT DF_Users_UserID DEFAULT (FORMAT(NEXT VALUE FOR dbo.UserIdSequence, '000', 'en-US')),
     FullName        NVARCHAR(100)   NOT NULL,
     Email           NVARCHAR(150)   NOT NULL UNIQUE,
     PasswordHash    NVARCHAR(256)   NOT NULL,
-    Role            NVARCHAR(20)    NOT NULL DEFAULT 'Member', -- Member / Admin
-    DateRegistered  DATETIME        NOT NULL DEFAULT GETDATE()
+    Role            NVARCHAR(20)    NOT NULL DEFAULT 'Student', -- Student / Admin (legacy Member supported)
+    DateRegistered  DATETIME        NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT CK_Users_UserID_Format CHECK (
+        TRY_CONVERT(INT, UserID) IS NOT NULL AND TRY_CONVERT(INT, UserID) > 0
+        AND UserID = FORMAT(TRY_CONVERT(INT, UserID), '000', 'en-US'))
 );
 
 CREATE TABLE Categories (
@@ -24,13 +32,13 @@ CREATE TABLE LearningResources (
     Title           NVARCHAR(150)   NOT NULL,
     Description     NVARCHAR(MAX)   NULL,
     CategoryID      INT             NOT NULL FOREIGN KEY REFERENCES Categories(CategoryID),
-    CreatedBy       INT             NOT NULL FOREIGN KEY REFERENCES Users(UserID),
+    CreatedBy       VARCHAR(10)     NOT NULL FOREIGN KEY REFERENCES Users(UserID),
     DateCreated     DATETIME        NOT NULL DEFAULT GETDATE()
 );
 
 CREATE TABLE Enrollments (
     EnrollmentID    INT IDENTITY(1,1) PRIMARY KEY,
-    UserID          INT             NOT NULL FOREIGN KEY REFERENCES Users(UserID),
+    UserID          VARCHAR(10)     NOT NULL FOREIGN KEY REFERENCES Users(UserID),
     ResourceID      INT             NOT NULL FOREIGN KEY REFERENCES LearningResources(ResourceID),
     DateEnrolled    DATETIME        NOT NULL DEFAULT GETDATE(),
     ProgressStatus  NVARCHAR(30)    NOT NULL DEFAULT 'Not Started'
@@ -51,7 +59,7 @@ CREATE TABLE Questions (
 
 CREATE TABLE Submissions (
     SubmissionID    INT IDENTITY(1,1) PRIMARY KEY,
-    UserID          INT             NOT NULL FOREIGN KEY REFERENCES Users(UserID),
+    UserID          VARCHAR(10)     NOT NULL FOREIGN KEY REFERENCES Users(UserID),
     AssessmentID    INT             NOT NULL FOREIGN KEY REFERENCES Assessments(AssessmentID),
     Score           INT             NOT NULL DEFAULT 0,
     DateSubmitted   DATETIME        NOT NULL DEFAULT GETDATE()
@@ -59,7 +67,7 @@ CREATE TABLE Submissions (
 
 CREATE TABLE DiscussionPosts (
     PostID          INT IDENTITY(1,1) PRIMARY KEY,
-    UserID          INT             NOT NULL FOREIGN KEY REFERENCES Users(UserID),
+    UserID          VARCHAR(10)     NOT NULL FOREIGN KEY REFERENCES Users(UserID),
     ResourceID      INT             NOT NULL FOREIGN KEY REFERENCES LearningResources(ResourceID),
     Content         NVARCHAR(MAX)   NOT NULL,
     DatePosted      DATETIME        NOT NULL DEFAULT GETDATE()
@@ -68,15 +76,11 @@ CREATE TABLE DiscussionPosts (
 CREATE TABLE Comments (
     CommentID       INT IDENTITY(1,1) PRIMARY KEY,
     PostID          INT             NOT NULL FOREIGN KEY REFERENCES DiscussionPosts(PostID),
-    UserID          INT             NOT NULL FOREIGN KEY REFERENCES Users(UserID),
+    UserID          VARCHAR(10)     NOT NULL FOREIGN KEY REFERENCES Users(UserID),
     Content         NVARCHAR(MAX)   NOT NULL,
     DatePosted      DATETIME        NOT NULL DEFAULT GETDATE()
 );
 GO
 
--- Seed one admin account so Member D can log into the Admin section immediately.
--- NOTE: 'changeme' below is a PLAINTEXT placeholder only so you can see the row -
--- replace PasswordHash with a real hash produced by AuthHelper.HashPassword() before using it to log in.
-INSERT INTO Users (FullName, Email, PasswordHash, Role)
-VALUES ('System Admin', 'admin@learninghub.local', 'changeme', 'Admin');
-GO
+-- For local testing, run SeedTestAccounts.sql after creating these tables.
+-- It adds one admin and one student using salted password hashes.

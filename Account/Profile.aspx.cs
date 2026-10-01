@@ -4,7 +4,7 @@ namespace LearningHub.Account
 {
     // Owner: Member B
     // Purpose: Shows/edits the logged-in user's own details. Requires login.
-    public partial class Profile : System.Web.UI.Page
+    public partial class StudentProfile : System.Web.UI.Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {

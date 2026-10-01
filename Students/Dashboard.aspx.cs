@@ -1,6 +1,6 @@
 using System;
 
-namespace LearningHub.Member
+namespace LearningHub.Students
 {
     // Owner: Member C
     // Purpose: Landing page after login for Members - summary of enrollments, recent activity.

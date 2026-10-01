@@ -1,6 +1,6 @@
 using System;
 
-namespace LearningHub.Member
+namespace LearningHub.Students
 {
     // Owner: Member C
     // Purpose: Loads Questions for an AssessmentID and lets the member submit answers.

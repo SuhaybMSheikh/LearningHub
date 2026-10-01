@@ -1,4 +1,4 @@
-<%@ Page Title="My Profile" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Profile.aspx.cs" Inherits="LearningHub.Account.Profile" %>
+<%@ Page Title="My Profile" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Profile.aspx.cs" Inherits="LearningHub.Account.StudentProfile" %>
 
 <asp:Content ID="HeadProfile" ContentPlaceHolderID="HeadContent" runat="server">
 </asp:Content>

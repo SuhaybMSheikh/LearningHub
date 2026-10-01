@@ -356,6 +356,9 @@ healthchecksdb
 # Backup folder for Package Reference Convert tool in Visual Studio 2017
 MigrationBackup/
 
+# Local database safety copies (contain account data).
+App_Data/Backups/
+
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
 

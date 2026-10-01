@@ -1,4 +1,4 @@
-<%@ Page Title="Discussion Board" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Discussion.aspx.cs" Inherits="LearningHub.Member.Discussion" %>
+<%@ Page Title="Discussion Board" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Discussion.aspx.cs" Inherits="LearningHub.Students.Discussion" %>
 
 <asp:Content ID="HeadDiscussion" ContentPlaceHolderID="HeadContent" runat="server">
 </asp:Content>
