@@ -1,6 +1,6 @@
 <%@ Page Title="Home" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="LearningHub.Public.Default" %>
 <asp:Content ID="HeadDefault" ContentPlaceHolderID="HeadContent" runat="server">
-    <link rel="stylesheet" href="~/Content/Public.css?v=1" runat="server" />
+    <link rel="stylesheet" type="text/css" href='<%= ResolveUrl("~/Content/Public.css?v=2") %>' />
 </asp:Content>
 <asp:Content ID="BodyDefault" ContentPlaceHolderID="MainContent" runat="server">
     <a class="public-skip" href="#home-title">Skip to page content</a>
