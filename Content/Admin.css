@@ -49,5 +49,6 @@
 .admin-workspace button:disabled { opacity:.45; cursor:default; }
 .quiz-answer-editor { display:grid; gap:.5rem; max-width:40rem; margin-bottom:1rem; }
 #quiz-questions textarea { width:100%; }
+.discussion-content { white-space:pre-wrap; overflow-wrap:anywhere; max-width:42rem; }
 @media(max-width:700px) { .section-editor-layout { grid-template-columns:1fr; } .section-toolbox { position:static; grid-row:1; } .section-toolbox button { width:auto; } }
 @media(max-width:700px) { .admin-management-grid { grid-template-columns:1fr; } .admin-hero { align-items:flex-start; flex-direction:column; } }
