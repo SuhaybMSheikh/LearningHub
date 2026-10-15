@@ -32,6 +32,28 @@ namespace LearningHub.Students
             string content = Convert.ToString(lesson.Rows[0]["Description"]);
             litContent.Text = string.IsNullOrWhiteSpace(content)
                 ? "This lesson has no content yet." : content;
+            var sectionHtml = new System.Text.StringBuilder();
+            DataTable sections = DBHelper.ExecuteQuery(@"IF OBJECT_ID('dbo.LessonSections','U') IS NOT NULL
+                SELECT SectionID, Title, Body FROM LessonSections WHERE ResourceID=@Id ORDER BY SortOrder", new SqlParameter("@Id", lessonId));
+            foreach (DataRow section in sections.Rows)
+            {
+                sectionHtml.Append("<section class='lesson-section'><h2>").Append(Server.HtmlEncode(Convert.ToString(section["Title"]))).Append("</h2>");
+                DataTable blocks = DBHelper.ExecuteQuery(@"SELECT b.BlockType,b.Body,b.MediaID FROM LessonBlocks b WHERE b.SectionID=@Id ORDER BY b.SortOrder", new SqlParameter("@Id", section["SectionID"]));
+                foreach (DataRow block in blocks.Rows)
+                {
+                    if (Convert.ToString(block["BlockType"]) == "text")
+                    {
+                        sectionHtml.Append("<p style='white-space:pre-wrap'>").Append(Server.HtmlEncode(Convert.ToString(block["Body"]))).Append("</p>");
+                        continue;
+                    }
+                    string url = ResolveUrl("~/LessonMedia.ashx?id=" + block["MediaID"]);
+                    if (Convert.ToString(block["BlockType"]) == "image")
+                        sectionHtml.Append("<img loading='lazy' src='").Append(url).Append("' alt='").Append(Server.HtmlEncode(Convert.ToString(section["Title"]))).Append("' />");
+                    else sectionHtml.Append("<video controls preload='metadata' src='").Append(url).Append("'>Your browser cannot play this video. <a href='").Append(url).Append("'>Download video</a></video>");
+                }
+                sectionHtml.Append("</section>");
+            }
+            litSections.Text = sectionHtml.ToString();
             hlDiscussion.NavigateUrl = "~/Students/Discussion.aspx?LessonID=" + lessonId;
 
             object progress = DBHelper.ExecuteScalar(

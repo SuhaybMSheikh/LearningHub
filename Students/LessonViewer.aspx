@@ -1,5 +1,6 @@
 <%@ Page Title="Lesson Viewer" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="LessonViewer.aspx.cs" Inherits="LearningHub.Students.LessonViewer" %>
 
+<asp:Content ID="LessonHead" ContentPlaceHolderID="HeadContent" runat="server"><link href="../Content/Admin.css" rel="stylesheet" /></asp:Content>
 <asp:Content ID="LessonViewerContent" ContentPlaceHolderID="MainContent" runat="server">
     <section class="app-page">
     <p class="public-eyebrow">Learn at your pace</p>
@@ -19,6 +20,7 @@
     <asp:Panel ID="pnlLesson" runat="server" Visible="false">
         <h3><asp:Literal ID="litTitle" runat="server" Mode="Encode" /></h3>
         <p style="white-space: pre-wrap"><asp:Literal ID="litContent" runat="server" Mode="Encode" /></p>
+        <asp:Literal ID="litSections" runat="server" />
         <p><strong>Progress:</strong> <asp:Label ID="lblProgress" runat="server" /></p>
         <p><asp:Button ID="btnComplete" runat="server" Text="Mark lesson complete" OnClick="btnComplete_Click" /></p>
         <p><asp:HyperLink ID="hlQuiz" runat="server" Visible="false">Take this lesson's quiz</asp:HyperLink></p>

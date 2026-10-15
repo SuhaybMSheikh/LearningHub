@@ -1,0 +1,51 @@
+.admin-workspace { max-width: 1180px; }
+.admin-hero { display:flex; justify-content:space-between; align-items:center; gap:2rem; margin-bottom:2rem; }
+.admin-workspace .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:1rem; padding:0; list-style:none; }
+.admin-stats li { padding:1.25rem; background:#f0f5ed; border:1px solid #d8e1d4; border-radius:12px; color:#52634e; }
+.admin-stats strong { display:block; font-size:2rem; color:#304b32; }
+.admin-section-heading h2 { margin:2rem 0 .5rem; padding:0; border:0; font-size:1.5rem; }
+.admin-section-heading p { margin:0 0 1.25rem; color:#64705f; }
+.admin-management-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; }
+.admin-management-card { display:flex; flex-direction:column; align-items:flex-start; padding:1.6rem; border:1px solid #d8e1d4; border-radius:14px; background:#fbfcfa; }
+.admin-card-icon { display:grid; place-items:center; width:46px; height:46px; background:#e8f0e3; border-radius:12px; color:#38583b; font-size:1.5rem; margin-bottom:1rem; }
+.admin-management-card h2 { margin:0 0 .65rem; border:0; padding:0; font-size:1.4rem; }
+.admin-management-card p { color:#64705f; margin:0 0 1.5rem; line-height:1.6; max-width:38rem; }
+.admin-management-card .admin-manage-button { display:flex; align-items:center; justify-content:space-between; gap:1rem; width:100%; margin-top:auto; padding:.85rem 1rem; border-radius:8px; background:#38583b; color:white; text-decoration:none; font-weight:600; }
+.admin-management-card .admin-manage-button:hover { background:#263e29; }
+.admin-manage-button:focus-visible,.admin-primary:focus-visible { outline:3px solid #8ba65e; outline-offset:4px; }
+.admin-primary { display:inline-block; background:#38583b; color:white !important; padding:.8rem 1.2rem; border-radius:8px; text-decoration:none; }
+.admin-workspace button { padding:.6rem .9rem; margin:.5rem .5rem .5rem 0; background:#f0f5ed; border:1px solid #899b8b; border-radius:6px; cursor:pointer; }
+#lesson-sections label { display:block; margin:1rem 0 .35rem; }
+#lesson-sections input[type=text], #lesson-sections input:not([type]), #lesson-sections textarea { width:100%; }
+#lesson-sections a { display:block; margin-top:.8rem; }
+.lesson-section { margin:2rem 0; padding-top:1rem; border-top:1px solid #d8e1d4; }
+.lesson-section img,.lesson-section video { display:block; max-width:100%; max-height:560px; margin:1rem 0; border-radius:8px; }
+.lesson-library-heading { display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap; margin:1.5rem 0 1rem; }
+.lesson-library-heading h1 { margin:0; font-size:2rem; }
+.lesson-library-heading .admin-primary { padding:.6rem .9rem; font-size:.95rem; }
+.lesson-library-count { color:#64705f; font-size:.95rem; }
+.lesson-library-filters { display:flex; align-items:flex-end; flex-wrap:wrap; gap:1rem; padding:1rem 0; }
+.lesson-library-filters label { display:block; margin-bottom:.4rem; font-size:.9rem; }
+.lesson-library-filters input[type=text] { width:280px; }
+.lesson-library-filters select { min-width:200px; }
+.lesson-library-filters a { padding:.8rem 0; }
+.lesson-library table { margin-top:.5rem; border-radius:4px; }
+.lesson-library table td:first-child a { font-weight:600; }
+.lesson-library table tbody tr:nth-child(even) { background:#f8faf7; }
+.lesson-library table td:last-child { white-space:nowrap; }
+.lesson-new-category { max-width:40rem; margin:1rem 0; padding:1rem; border:1px solid #d8e1d4; border-radius:8px; background:#f8faf7; }
+.lesson-new-category summary { cursor:pointer; color:#38583b; font-weight:600; }
+.lesson-category-help { color:#64705f; font-size:.9rem; }
+.section-editor-layout { display:grid; grid-template-columns:minmax(0,1fr) 160px; gap:1.25rem; margin-top:1rem; align-items:start; }
+.section-toolbox { position:sticky; top:1rem; padding:1rem; border:1px solid #d8e1d4; border-radius:8px; background:#f0f5ed; }
+.section-toolbox strong { display:block; margin-bottom:.75rem; }
+.section-toolbox button { width:100%; text-align:left; }
+.lesson-content-block { padding:1rem; margin-bottom:1rem; border:1px solid #d8e1d4; border-radius:8px; background:#fff; }
+.block-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+.block-caption { margin-right:auto; text-transform:capitalize; }
+.admin-workspace .block-toolbar button { font-size:.8rem; padding:.35rem .5rem; }
+.lesson-content-block img,.lesson-content-block video { display:block; max-width:100%; max-height:300px; margin-top:1rem; }
+.section-blocks:empty::before { content:'Use the toolbox to add text, an image or a video.'; display:block; padding:2rem; border:1px dashed #899b8b; color:#64705f; }
+.admin-workspace button:disabled { opacity:.45; cursor:default; }
+@media(max-width:700px) { .section-editor-layout { grid-template-columns:1fr; } .section-toolbox { position:static; grid-row:1; } .section-toolbox button { width:auto; } }
+@media(max-width:700px) { .admin-management-grid { grid-template-columns:1fr; } .admin-hero { align-items:flex-start; flex-direction:column; } }

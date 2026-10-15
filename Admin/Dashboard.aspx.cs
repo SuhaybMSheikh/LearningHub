@@ -13,10 +13,14 @@ namespace LearningHub.Admin
 
             DataRow totals = DBHelper.ExecuteQuery(
                 @"SELECT (SELECT COUNT(*) FROM Users) AS Users,
+                         (SELECT COUNT(*) FROM Assessments) AS Quizzes,
+                         (SELECT COUNT(*) FROM FoodItems) AS Ingredients,
                          (SELECT COUNT(*) FROM LearningResources) AS Lessons,
                          (SELECT COUNT(*) FROM Submissions) AS Submissions,
                          (SELECT COUNT(*) FROM MealPlans) AS MealPlans,
                          (SELECT COUNT(*) FROM DiscussionPosts) AS Posts").Rows[0];
+            lblQuizzes.Text = Convert.ToString(totals["Quizzes"]);
+            lblIngredients.Text = Convert.ToString(totals["Ingredients"]);
             lblUsers.Text = Convert.ToString(totals["Users"]);
             lblLessons.Text = Convert.ToString(totals["Lessons"]);
             lblSubmissions.Text = Convert.ToString(totals["Submissions"]);
