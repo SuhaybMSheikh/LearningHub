@@ -15,6 +15,8 @@ namespace LearningHub.Admin
             if (!IsPostBack)
             {
                 BindAll();
+                if (Request.QueryString["quizSaved"] == "1") lblResourceMessage.Text = "Quiz saved.";
+                if (Request.QueryString["quizDeleted"] == "1") lblResourceMessage.Text = "Quiz deleted. Existing student results were retained.";
                 if (Request.QueryString["saved"] == "1") lblResourceMessage.Text = "Lesson saved.";
             }
         }
@@ -34,7 +36,8 @@ namespace LearningHub.Admin
             int category;
             int.TryParse(ddlFilterCategory.SelectedValue, out category);
             DataTable lessons = DBHelper.ExecuteQuery(
-                @"SELECT r.ResourceID, r.Title, c.CategoryName, r.DateCreated
+                @"SELECT r.ResourceID, r.Title, c.CategoryName, r.DateCreated,
+                         (SELECT a.AssessmentID FROM Assessments a WHERE a.ResourceID=r.ResourceID AND a.IsDeleted=0) AS QuizID
                   FROM LearningResources r JOIN Categories c ON c.CategoryID = r.CategoryID
                   WHERE (@Category=0 OR r.CategoryID=@Category)
                     AND (@Search=N'' OR CHARINDEX(@Search,r.Title)>0)

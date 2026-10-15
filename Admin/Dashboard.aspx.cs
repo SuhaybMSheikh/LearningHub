@@ -13,7 +13,7 @@ namespace LearningHub.Admin
 
             DataRow totals = DBHelper.ExecuteQuery(
                 @"SELECT (SELECT COUNT(*) FROM Users) AS Users,
-                         (SELECT COUNT(*) FROM Assessments) AS Quizzes,
+                         (SELECT COUNT(*) FROM Assessments WHERE IsDeleted=0) AS Quizzes,
                          (SELECT COUNT(*) FROM FoodItems) AS Ingredients,
                          (SELECT COUNT(*) FROM LearningResources) AS Lessons,
                          (SELECT COUNT(*) FROM Submissions) AS Submissions,

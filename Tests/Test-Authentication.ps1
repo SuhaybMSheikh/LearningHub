@@ -57,7 +57,7 @@ function Goes-To($response, $path) {
 }
 
 $adminPaths = @('/Admin/Dashboard.aspx', '/Admin/ManageUsers.aspx', '/Admin/ManageResources.aspx',
-    '/Admin/ManageDiscussions.aspx', '/Admin/ManageFood.aspx', '/Admin/ManageQuizzes.aspx')
+    '/Admin/ManageDiscussions.aspx', '/Admin/ManageFood.aspx', '/Admin/AddQuiz.aspx')
 $studentPaths = @('/Students/Dashboard.aspx', '/Students/LessonViewer.aspx', '/Students/Quiz.aspx',
     '/Students/QuizResult.aspx', '/Students/MealBuilder.aspx', '/Students/MyMealPlans.aspx',
     '/Students/MealPlanDetail.aspx', '/Students/Discussion.aspx', '/Students/PostDetail.aspx')

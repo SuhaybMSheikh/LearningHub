@@ -47,5 +47,7 @@
 .lesson-content-block img,.lesson-content-block video { display:block; max-width:100%; max-height:300px; margin-top:1rem; }
 .section-blocks:empty::before { content:'Use the toolbox to add text, an image or a video.'; display:block; padding:2rem; border:1px dashed #899b8b; color:#64705f; }
 .admin-workspace button:disabled { opacity:.45; cursor:default; }
+.quiz-answer-editor { display:grid; gap:.5rem; max-width:40rem; margin-bottom:1rem; }
+#quiz-questions textarea { width:100%; }
 @media(max-width:700px) { .section-editor-layout { grid-template-columns:1fr; } .section-toolbox { position:static; grid-row:1; } .section-toolbox button { width:auto; } }
 @media(max-width:700px) { .admin-management-grid { grid-template-columns:1fr; } .admin-hero { align-items:flex-start; flex-direction:column; } }

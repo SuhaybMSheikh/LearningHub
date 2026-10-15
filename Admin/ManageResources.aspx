@@ -19,7 +19,10 @@
             <asp:HyperLinkField HeaderText="Lesson title" DataTextField="Title" DataNavigateUrlFields="ResourceID" DataNavigateUrlFormatString="~/Admin/AddLesson.aspx?id={0}" />
             <asp:BoundField DataField="CategoryName" HeaderText="Category" />
             <asp:BoundField DataField="DateCreated" HeaderText="Created" DataFormatString="{0:dd MMM yyyy}" />
-            <asp:HyperLinkField HeaderText="Quiz" Text="Manage quiz" NavigateUrl="~/Admin/ManageQuizzes.aspx" />
+            <asp:TemplateField HeaderText="Quiz"><ItemTemplate>
+                <asp:HyperLink runat="server" Text='<%# Eval("QuizID") == DBNull.Value ? "Add Quiz" : "Manage Quiz" %>'
+                    NavigateUrl='<%# Eval("QuizID") == DBNull.Value ? "~/Admin/AddQuiz.aspx?LessonID=" + Eval("ResourceID") : "~/Admin/AddQuiz.aspx?id=" + Eval("QuizID") %>' />
+            </ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Actions"><ItemTemplate>
                 <asp:HyperLink runat="server" NavigateUrl='<%# "~/Admin/AddLesson.aspx?id=" + Eval("ResourceID") %>' Text="Edit" />
                 <asp:LinkButton runat="server" CommandName="Delete" Text="Delete" CausesValidation="false" OnClientClick="return confirm('Delete this lesson and its sections? This cannot be undone.');" />

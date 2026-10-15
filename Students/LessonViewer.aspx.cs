@@ -65,7 +65,7 @@ namespace LearningHub.Students
             btnComplete.Visible = !completed;
 
             object quizId = DBHelper.ExecuteScalar(
-                "SELECT TOP 1 AssessmentID FROM Assessments WHERE ResourceID = @LessonID AND EXISTS (SELECT 1 FROM Questions WHERE Questions.AssessmentID = Assessments.AssessmentID)",
+                "SELECT TOP 1 AssessmentID FROM Assessments WHERE ResourceID = @LessonID AND IsDeleted=0 AND EXISTS (SELECT 1 FROM Questions WHERE Questions.AssessmentID = Assessments.AssessmentID)",
                 new SqlParameter("@LessonID", SqlDbType.Int) { Value = lessonId });
             if (quizId != null)
             {

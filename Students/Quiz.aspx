@@ -19,15 +19,14 @@
         <asp:Panel ID="pnlQuiz" runat="server" Visible="false">
             <h2><asp:Literal ID="litQuizTitle" runat="server" Mode="Encode" /></h2>
             <p>Lesson: <asp:Literal ID="litLessonTitle" runat="server" Mode="Encode" /></p>
-            <p>Choose True or False for every statement.</p>
-            <asp:Repeater ID="rptQuestions" runat="server">
+            <p>Answer every question. Short answers ignore letter case and surrounding spaces.</p>
+            <asp:Repeater ID="rptQuestions" runat="server" OnItemDataBound="rptQuestions_ItemDataBound">
                 <ItemTemplate>
                     <fieldset>
                         <legend><%#: Eval("QuestionText") %></legend>
-                        <asp:RadioButtonList ID="rblAnswer" runat="server" RepeatDirection="Horizontal">
-                            <asp:ListItem Text="True" Value="True" />
-                            <asp:ListItem Text="False" Value="False" />
-                        </asp:RadioButtonList>
+                        <asp:RadioButtonList ID="rblAnswer" runat="server" />
+                        <asp:Label ID="lblShortAnswer" runat="server" AssociatedControlID="txtAnswer" Text="Your answer" Visible="false" />
+                        <asp:TextBox ID="txtAnswer" runat="server" MaxLength="500" Visible="false" />
                     </fieldset>
                 </ItemTemplate>
             </asp:Repeater>
