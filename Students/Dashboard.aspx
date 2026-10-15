@@ -5,7 +5,7 @@
 <asp:Content ID="BodyDashboard" ContentPlaceHolderID="MainContent" runat="server">
     <section class="dashboard-shell">
         <div class="dashboard-heading">
-            <span class="eyebrow">STUDENT DASHBOARD</span>
+            <span class="public-eyebrow">STUDENT DASHBOARD</span>
             <h1>Welcome, <%: LearningHub.AuthHelper.GetCurrentUserName(Session) %>.</h1>
             <p>Your progress so far, followed by the places to continue learning.</p>
         </div>

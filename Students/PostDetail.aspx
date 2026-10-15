@@ -1,7 +1,8 @@
 <%@ Page Title="Discussion Post" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="PostDetail.aspx.cs" Inherits="LearningHub.Students.PostDetail" %>
 
 <asp:Content ID="BodyPostDetail" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Learn together</p>
         <h1>Discussion Post</h1>
         <asp:Label ID="lblMessage" runat="server" role="status" />
         <asp:Panel ID="pnlPost" runat="server" Visible="false">

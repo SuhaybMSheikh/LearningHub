@@ -1,7 +1,8 @@
 <%@ Page Title="My Profile" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Profile.aspx.cs" Inherits="LearningHub.Account.StudentProfile" %>
 
 <asp:Content ID="BodyProfile" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Your account</p>
         <h1>My Profile</h1>
         <asp:Label ID="lblMessage" runat="server" role="status" />
         <p>Role: <strong><asp:Label ID="lblRole" runat="server" /></strong><br />

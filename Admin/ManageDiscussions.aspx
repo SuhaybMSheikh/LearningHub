@@ -1,7 +1,8 @@
 <%@ Page Title="Manage Discussions" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ManageDiscussions.aspx.cs" Inherits="LearningHub.Admin.ManageDiscussions" %>
 
 <asp:Content ID="BodyManageDiscussions" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Admin workspace</p>
         <h1>Manage Discussions</h1>
         <p>Remove posts or replies that should not remain on the board.</p>
         <asp:Label ID="lblMessage" runat="server" role="status" />

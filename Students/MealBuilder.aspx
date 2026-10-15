@@ -1,7 +1,8 @@
 <%@ Page Title="Meal Builder" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="MealBuilder.aspx.cs" Inherits="LearningHub.Students.MealBuilder" %>
 
 <asp:Content ID="MealBuilderContent" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Plan a plate</p>
         <h1>Meal Builder</h1>
         <p>Choose foods and servings to build a plate. Totals update when you add or remove an item.</p>
         <asp:Label ID="lblMessage" runat="server" role="status" />

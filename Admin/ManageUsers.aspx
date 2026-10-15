@@ -1,7 +1,8 @@
 <%@ Page Title="Manage Users" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ManageUsers.aspx.cs" Inherits="LearningHub.Admin.ManageUsers" %>
 
 <asp:Content ID="BodyManageUsers" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Admin workspace</p>
         <h1>Manage Users</h1>
         <p>Review accounts and change a selected user's role. Accounts with activity stay in place so their lessons and results remain readable.</p>
         <asp:Label ID="lblMessage" runat="server" role="status" />

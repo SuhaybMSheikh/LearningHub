@@ -1,7 +1,8 @@
 <%@ Page Title="Quiz Results" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="QuizResult.aspx.cs" Inherits="LearningHub.Students.QuizResult" %>
 
 <asp:Content ID="QuizResultContent" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">See how you did</p>
         <h1>My Quiz Results</h1>
         <asp:Label ID="lblMessage" runat="server" />
         <asp:Panel ID="pnlResult" runat="server" Visible="false">

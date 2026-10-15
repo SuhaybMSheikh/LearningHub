@@ -1,4 +1,4 @@
-/* Public pages only. Shared Account, Students and Admin styles stay untouched. */
+/* Shared visual style for the public, account, student, and admin pages. */
 body.public-page {
     --public-background: #faf9f5;
     --public-surface: #fff;
@@ -101,4 +101,92 @@ body.public-page {
     .public-filters .public-button { width: 100%; }
     .public-page-heading { padding-top: 2.5rem; }
     .public-about-panel, .public-detail-card, .public-meal-teaser { padding: 1.4rem; }
+}
+
+/* Internal pages keep their existing Web Forms controls and postbacks. */
+.app-page { max-width: 1000px; margin: 3rem auto 5rem; padding: 2rem; background: var(--public-surface); border: 1px solid var(--public-border); border-radius: .7rem; }
+.app-page > .public-eyebrow { margin-bottom: .65rem; }
+.app-page > h1 { margin-bottom: 1rem; }
+.app-page > h1 + p { max-width: 48rem; color: var(--public-muted); font-size: 1.05rem; }
+.app-page h2 { margin: 2.8rem 0 1rem; padding-bottom: .65rem; border-bottom: 1px solid var(--public-border); }
+.app-page h3 { margin: 1.8rem 0 .8rem; }
+.app-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.app-stats li { padding: 1.2rem; background: var(--public-soft); border-radius: .65rem; }
+.app-stats strong { display: block; color: var(--public-accent); font-size: 1.5rem; }
+.app-page fieldset { margin: 1rem 0; padding: 1.3rem; background: var(--public-surface); border: 1px solid var(--public-border); border-radius: .65rem; }
+.app-page legend { color: var(--public-ink); font-weight: 600; padding-inline: .35rem; }
+.app-page label { font-weight: 600; }
+.app-page input[type="text"], .app-page input[type="email"], .app-page input[type="password"], .app-page input[type="number"], .app-page select, .app-page textarea {
+    min-height: 2.9rem; max-width: 100%; padding: .55rem .75rem;
+    color: var(--public-ink); background: var(--public-surface);
+    border: 1px solid #899b8b; border-radius: .3rem;
+}
+.app-page textarea { width: min(100%, 40rem); }
+.app-page input[type="submit"], .app-page input[type="button"] {
+    display: inline-block; margin: .25rem .5rem .25rem .3rem; padding: .65rem 1rem;
+    color: white; background: var(--public-accent); border: 1px solid var(--public-accent);
+    border-radius: .35rem; font-weight: 600; cursor: pointer;
+}
+.app-page input[type="submit"]:hover, .app-page input[type="button"]:hover { background: var(--public-hover); }
+.app-page table, .dashboard-shell table {
+    width: 100%; margin: 1rem 0 2rem; background: var(--public-surface);
+    border: 1px solid var(--public-border); border-radius: .65rem;
+    border-spacing: 0; overflow-x: auto;
+}
+.app-page table > tbody, .dashboard-shell table > tbody { display: table; width: 100%; }
+.app-page table th, .app-page table td, .dashboard-shell table th, .dashboard-shell table td {
+    padding: .75rem .9rem; border: 0; border-bottom: 1px solid var(--public-border);
+    text-align: left; vertical-align: top;
+}
+.app-page table th, .dashboard-shell table th { background: var(--public-soft); color: var(--public-ink); }
+.app-page table tr:last-child td, .dashboard-shell table tr:last-child td { border-bottom: 0; }
+.app-page table td a + a { margin-left: .5rem; }
+.app-page fieldset table { display: table; width: auto; margin: .5rem 0 0; border: 0; background: transparent; }
+.app-page fieldset table > tbody { display: table-row-group; width: auto; }
+.app-page fieldset table td { padding: .25rem 1.5rem .25rem 0; border: 0; }
+.app-page [role="status"]:not(:empty), .app-page [role="alert"]:not(:empty) {
+    display: block; padding: .8rem 1rem; margin: 1rem 0;
+    color: var(--public-ink); background: var(--public-soft);
+    border: 1px solid var(--public-border); border-radius: .35rem;
+}
+
+/* Sign-in and registration now follow the same palette and artwork as Home. */
+.public-page .auth-layout { margin: 3rem auto 5rem; border-color: var(--public-border); border-radius: .7rem; box-shadow: none; }
+.public-page .auth-story { background: var(--public-soft); color: var(--public-ink); }
+.public-page .auth-story h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2.2rem, 4vw, 3.4rem); }
+.public-page .auth-story > p { color: var(--public-muted); font-size: 1rem; }
+.public-page .auth-story .public-eyebrow { color: var(--public-accent); }
+.auth-illustration { display: block; width: 100%; height: auto; margin-top: 2rem; }
+.public-page .auth-card h2 { color: var(--public-ink); }
+.public-page .auth-intro, .public-page .auth-switch, .public-page .registration-note { color: var(--public-muted); }
+.public-page .form-field > label { color: var(--public-ink); }
+.public-page .form-field input { color: var(--public-ink); border-color: #899b8b; border-radius: .3rem; }
+.public-page .admin-note { color: var(--public-muted); background: var(--public-soft); }
+.public-page .admin-note strong { color: var(--public-ink); }
+.public-page .auth-card a, .public-page .password-toggle { color: var(--public-accent); }
+.public-page .auth-button { width: 100%; }
+
+/* Dashboards use the same light panels and lesson-card treatment. */
+.public-page .dashboard-shell { margin: 3rem auto 5rem; }
+.public-page .dashboard-heading { color: var(--public-ink); background: var(--public-soft); border: 1px solid var(--public-border); border-radius: .7rem; }
+.public-page .dashboard-heading h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2.2rem, 4vw, 3.3rem); }
+.public-page .dashboard-heading p { color: var(--public-muted); }
+.public-page .dashboard-shell > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; padding: 0; list-style: none; margin: 1.5rem 0 2.5rem; }
+.public-page .dashboard-shell > ul li { padding: 1.3rem; background: var(--public-surface); border: 1px solid var(--public-border); border-radius: .65rem; }
+.public-page .dashboard-shell > ul strong { display: block; color: var(--public-accent); font-size: 1.5rem; }
+.public-page .dashboard-shell > h2 { margin-top: 2.5rem; }
+.public-page .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem; }
+.public-page .dashboard-card { border-color: var(--public-border); border-radius: .7rem; color: var(--public-ink); }
+.public-page .dashboard-card:hover { border-color: var(--public-accent); background: var(--public-soft); }
+.public-page .dashboard-card p { color: var(--public-muted); }
+.public-page .card-number { color: var(--public-accent); }
+.public-page .dashboard-more { margin-top: 2rem; padding: 1.5rem; background: var(--public-soft); border-radius: .7rem; }
+@media (max-width: 800px) {
+    .public-page .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .app-page, .public-page .dashboard-shell, .public-page .auth-layout { margin-block: 2rem 3rem; }
+    .app-page { padding: 1.3rem; }
+    .public-page .dashboard-grid { grid-template-columns: 1fr; }
+    .app-page table th, .app-page table td, .dashboard-shell table th, .dashboard-shell table td { padding: .55rem .65rem; }
 }

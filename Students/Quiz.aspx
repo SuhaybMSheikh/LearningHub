@@ -1,7 +1,8 @@
 <%@ Page Title="Quizzes" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Quiz.aspx.cs" Inherits="LearningHub.Students.Quiz" %>
 
 <asp:Content ID="QuizContent" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Check your understanding</p>
         <h1>Quizzes</h1>
         <asp:Label ID="lblMessage" runat="server" role="alert" />
         <asp:Panel ID="pnlQuizList" runat="server" Visible="false">

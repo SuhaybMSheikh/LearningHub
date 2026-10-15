@@ -1,7 +1,8 @@
 <%@ Page Title="My Meal Plans" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="MyMealPlans.aspx.cs" Inherits="LearningHub.Students.MyMealPlans" %>
 
 <asp:Content ID="MyMealPlansContent" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Plan for the week</p>
         <h1>My Meal Plans</h1>
         <p>Saved plans use the current nutrition values for each food.</p>
         <asp:GridView ID="gvPlans" runat="server" AutoGenerateColumns="false" EmptyDataText="You have no saved meal plans yet.">

@@ -6,14 +6,13 @@
 <asp:Content ID="BodyRegister" ContentPlaceHolderID="MainContent" runat="server">
     <section class="auth-layout register-layout" aria-labelledby="register-title">
         <aside class="auth-story">
-            <span class="eyebrow">MADE FOR CURIOUS MINDS</span>
-            <h1>Your learning journey starts here.</h1>
-            <p>Create your student account and make room for something new.</p>
-            <ol class="story-steps"><li><span>01</span><div><strong>Find your next interest</strong><p>Explore learning resources in one place.</p></div></li><li><span>02</span><div><strong>Put knowledge into practice</strong><p>Challenge yourself with assessments.</p></div></li><li><span>03</span><div><strong>Learn with others</strong><p>Join discussions and share ideas.</p></div></li></ol>
-            <div class="story-bottom"><span class="story-dot"></span> A fresh start. A new possibility.</div>
+            <span class="public-eyebrow">A place to begin</span>
+            <h1>Good food habits start with curiosity.</h1>
+            <p>Create a student account to read full nutrition lessons, take quizzes, and save meal plans.</p>
+            <img class="auth-illustration" src="<%= ResolveUrl("~/Content/Images/planning.svg") %>" alt="" width="600" height="360" />
         </aside>
         <div class="auth-card">
-            <span class="eyebrow">JOIN LEARNINGHUB</span>
+            <span class="public-eyebrow">JOIN LEARNINGHUB</span>
             <h2 id="register-title">Create your student account</h2>
             <p class="auth-intro">A few details, then you are ready to learn.</p>
             <asp:Label ID="lblMessage" runat="server" Visible="false" CssClass="form-error" role="alert" />
@@ -47,7 +46,7 @@
                     <asp:RequiredFieldValidator ID="rfvConfirm" runat="server" ControlToValidate="txtConfirmPassword" ErrorMessage="Confirm your password." ValidationGroup="Register" CssClass="field-error" Display="Dynamic" SetFocusOnError="true" />
                     <asp:CompareValidator ID="cvPassword" runat="server" ControlToValidate="txtConfirmPassword" ControlToCompare="txtPassword" ErrorMessage="Your passwords do not match." ValidationGroup="Register" CssClass="field-error" Display="Dynamic" />
                 </div>
-                <asp:Button ID="btnRegister" runat="server" Text="Create student account" CssClass="auth-button" OnClick="btnRegister_Click" ValidationGroup="Register" />
+                <asp:Button ID="btnRegister" runat="server" Text="Create student account" CssClass="public-button auth-button" OnClick="btnRegister_Click" ValidationGroup="Register" />
             </asp:Panel>
             <p class="auth-switch">Already have an account? <asp:HyperLink runat="server" NavigateUrl="~/Account/Login.aspx">Sign in</asp:HyperLink></p>
             <p class="registration-note">Registration is for students. Administrator accounts are provided by your institution.</p>

@@ -1,6 +1,5 @@
 <%@ Page Title="Browse Lessons" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Browse.aspx.cs" Inherits="LearningHub.Public.Browse" %>
 <asp:Content ID="HeadBrowse" ContentPlaceHolderID="HeadContent" runat="server">
-    <link rel="stylesheet" type="text/css" href='<%= ResolveUrl("~/Content/Public.css?v=2") %>' />
     <!-- Small internal CSS example required by the project roadmap. -->
     <style>.public-page .public-results-count { font-weight: 600; }</style>
 </asp:Content>

@@ -1,7 +1,8 @@
 <%@ Page Title="Manage Food" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ManageFood.aspx.cs" Inherits="LearningHub.Admin.ManageFood" %>
 
 <asp:Content ID="BodyManageFood" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Admin workspace</p>
         <h1>Manage Food</h1>
         <p>Enter nutrition values for one serving of the size shown. Sample foods use 100 g servings.</p>
 

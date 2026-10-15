@@ -7,8 +7,9 @@
     <title>LearningHub</title>
     <link rel="stylesheet" type="text/css" href="~/Content/Site.css?v=2" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
+    <link rel="stylesheet" type="text/css" href="~/Content/Public.css?v=3" runat="server" />
 </head>
-<body class="<%= Request.AppRelativeCurrentExecutionFilePath.StartsWith("~/Public/", StringComparison.OrdinalIgnoreCase) ? "public-page" : "" %>">
+<body class="public-page">
     <form id="form1" runat="server">
         <header>
             <div class="brand">LearningHub</div>

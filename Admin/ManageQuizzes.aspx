@@ -1,7 +1,8 @@
 <%@ Page Title="Manage Quizzes" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ManageQuizzes.aspx.cs" Inherits="LearningHub.Admin.ManageQuizzes" %>
 
 <asp:Content ID="BodyManageQuizzes" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Admin workspace</p>
         <h1>Manage Quizzes</h1>
         <p>Each lesson has one true/false quiz. Add a quiz, then add its questions.</p>
         <p><asp:HyperLink runat="server" NavigateUrl="~/Admin/ManageResources.aspx">Back to lessons</asp:HyperLink></p>

@@ -1,7 +1,8 @@
 <%@ Page Title="Meal Plan Detail" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="MealPlanDetail.aspx.cs" Inherits="LearningHub.Students.MealPlanDetail" %>
 
 <asp:Content ID="MealPlanDetailContent" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Your saved plan</p>
         <h1>Meal Plan Detail</h1>
         <asp:Label ID="lblMessage" runat="server" />
         <asp:Panel ID="pnlPlan" runat="server" Visible="false">

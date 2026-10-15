@@ -1,7 +1,9 @@
 <%@ Page Title="Lesson Viewer" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="LessonViewer.aspx.cs" Inherits="LearningHub.Students.LessonViewer" %>
 
 <asp:Content ID="LessonViewerContent" ContentPlaceHolderID="MainContent" runat="server">
-    <h2>Lesson Viewer</h2>
+    <section class="app-page">
+    <p class="public-eyebrow">Learn at your pace</p>
+    <h1>Lesson Viewer</h1>
 
     <asp:Panel ID="pnlLessonList" runat="server" Visible="false">
         <p>Choose a lesson to read:</p>
@@ -25,4 +27,5 @@
 
     <asp:Label ID="lblMessage" runat="server" />
     <p><a href="Dashboard.aspx">Back to Student Dashboard</a></p>
+    </section>
 </asp:Content>

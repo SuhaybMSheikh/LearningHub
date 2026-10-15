@@ -1,7 +1,4 @@
 <%@ Page Title="Lesson Preview" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ResourceDetail.aspx.cs" Inherits="LearningHub.Public.ResourceDetail" %>
-<asp:Content ID="HeadResourceDetail" ContentPlaceHolderID="HeadContent" runat="server">
-    <link rel="stylesheet" type="text/css" href='<%= ResolveUrl("~/Content/Public.css?v=2") %>' />
-</asp:Content>
 <asp:Content ID="BodyResourceDetail" ContentPlaceHolderID="MainContent" runat="server">
     <section class="public-detail">
         <p><asp:HyperLink runat="server" NavigateUrl="~/Public/Browse.aspx">&larr; Back to lessons</asp:HyperLink></p>

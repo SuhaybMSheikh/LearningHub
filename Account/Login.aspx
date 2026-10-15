@@ -6,16 +6,15 @@
 <asp:Content ID="BodyLogin" ContentPlaceHolderID="MainContent" runat="server">
     <section class="auth-layout" aria-labelledby="login-title">
         <aside class="auth-story">
-            <span class="eyebrow">YOUR LEARNING SPACE</span>
-            <h1>A little curiosity.<br />A world of possibility.</h1>
-            <p>Pick up where you left off. Explore resources, build your skills and learn together.</p>
-            <div class="learning-art" aria-hidden="true"><span class="art-orbit"></span><span class="art-book book-one"></span><span class="art-book book-two"></span><span class="art-book book-three"></span><span class="art-star">✦</span></div>
-            <div class="story-bottom"><span class="story-dot"></span> One place to learn. Your own pace.</div>
+            <span class="public-eyebrow">Your learning space</span>
+            <h1>Welcome back to better food habits.</h1>
+            <p>Pick up a nutrition lesson, try a quiz, or return to a meal plan you saved.</p>
+            <img class="auth-illustration" src="<%= ResolveUrl("~/Content/Images/nutrition.svg") %>" alt="" width="600" height="360" />
         </aside>
         <div class="auth-card">
-            <span class="eyebrow">WELCOME BACK</span>
+            <span class="public-eyebrow">WELCOME BACK</span>
             <h2 id="login-title">Sign in to LearningHub</h2>
-            <p class="auth-intro">Your next step starts here.</p>
+            <p class="auth-intro">Sign in to keep learning at your own pace.</p>
             <asp:Panel ID="pnlRegistered" runat="server" Visible="false" CssClass="form-success" role="status">Your student account is ready. Sign in to get started.</asp:Panel>
             <asp:Label ID="lblMessage" runat="server" Visible="false" CssClass="form-error" role="alert" />
             <asp:ValidationSummary ID="vsLogin" runat="server" ValidationGroup="Login" CssClass="validation-summary" HeaderText="Please check the following:" role="alert" />
@@ -34,7 +33,7 @@
                     </div>
                     <asp:RequiredFieldValidator ID="rfvPassword" runat="server" ControlToValidate="txtPassword" ErrorMessage="Enter your password." ValidationGroup="Login" CssClass="field-error" Display="Dynamic" SetFocusOnError="true" />
                 </div>
-                <asp:Button ID="btnLogin" runat="server" Text="Sign in" CssClass="auth-button" OnClick="btnLogin_Click" ValidationGroup="Login" />
+                <asp:Button ID="btnLogin" runat="server" Text="Sign in" CssClass="public-button auth-button" OnClick="btnLogin_Click" ValidationGroup="Login" />
             </asp:Panel>
             <p class="auth-switch">New to LearningHub? <asp:HyperLink runat="server" NavigateUrl="~/Account/Register.aspx">Create a student account</asp:HyperLink></p>
             <div class="admin-note"><strong>Signing in as an administrator?</strong><p>Use the credentials provided to you. We will take you straight to your admin dashboard.</p></div>

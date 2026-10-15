@@ -1,7 +1,8 @@
 <%@ Page Title="Manage Lessons" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ManageResources.aspx.cs" Inherits="LearningHub.Admin.ManageResources" %>
 
 <asp:Content ID="BodyManageResources" ContentPlaceHolderID="MainContent" runat="server">
-    <section>
+    <section class="app-page">
+        <p class="public-eyebrow">Admin workspace</p>
         <h1>Manage Lessons</h1>
         <p><asp:HyperLink runat="server" NavigateUrl="~/Admin/ManageQuizzes.aspx">Manage quizzes and questions</asp:HyperLink></p>
         <p>Add categories first, then add lessons. Students can read the full lesson after signing in.</p>
