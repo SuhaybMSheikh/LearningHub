@@ -1,0 +1,936 @@
+/* =====================================================================
+   LearningHub - 3D visual theme
+   Loaded LAST from Site.Master so it layers on top of Site.css,
+   Account.css, Admin.css, MealBuilder.css and Public.css.
+   Presentation only: no control IDs, postbacks or page logic depend on it.
+   Remove the <link> to Theme3D.css in Site.Master to go back to the old look.
+   ===================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+body.public-page {
+    /* Re-map the existing palette so every older rule picks up the new look. */
+    --public-background: #f3f7f2;
+    --public-surface: #ffffff;
+    --public-ink: #0f2a1f;
+    --public-muted: #546a60;
+    --public-accent: #1d7a4c;
+    --public-hover: #125c37;
+    --public-soft: #e7f3eb;
+    --public-border: rgba(18, 64, 42, .12);
+
+    --lh-accent-2: #2fb67c;
+    --lh-deep: #0b3a25;
+    --lh-deeper: #072a1a;
+    --lh-warm: #f2a541;
+    --lh-coral: #e8735a;
+    --lh-glass: rgba(255, 255, 255, .72);
+
+    --lh-radius-sm: .65rem;
+    --lh-radius: 1rem;
+    --lh-radius-lg: 1.5rem;
+
+    --lh-shadow-sm: 0 1px 2px rgba(11, 42, 28, .06), 0 2px 6px rgba(11, 42, 28, .05);
+    --lh-shadow-md: 0 1px 2px rgba(11, 42, 28, .05), 0 6px 14px rgba(11, 42, 28, .06), 0 18px 36px -8px rgba(11, 42, 28, .10);
+    --lh-shadow-lg: 0 2px 4px rgba(11, 42, 28, .05), 0 14px 28px rgba(11, 42, 28, .08), 0 40px 70px -18px rgba(11, 42, 28, .22);
+    --lh-shadow-xl: 0 4px 10px rgba(11, 42, 28, .06), 0 24px 48px rgba(11, 42, 28, .10), 0 60px 110px -30px rgba(11, 42, 28, .35);
+    --lh-highlight: inset 0 1px 0 rgba(255, 255, 255, .9);
+
+    --lh-grad-accent: linear-gradient(135deg, #25985f 0%, #1d7a4c 55%, #146240 100%);
+    --lh-grad-deep: radial-gradient(120% 140% at 0% 0%, #1e7a4f 0%, transparent 55%),
+                    radial-gradient(90% 120% at 100% 100%, #2fb67c55 0%, transparent 60%),
+                    linear-gradient(135deg, #0d4a2f 0%, #072a1a 100%);
+    --lh-header-h: 5.5rem;
+
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+    background:
+        radial-gradient(1100px 600px at 100% -10%, rgba(47, 182, 124, .13), transparent 60%),
+        radial-gradient(900px 520px at -10% 30%, rgba(242, 165, 65, .08), transparent 60%),
+        linear-gradient(180deg, #f6faf5 0%, #eef5ef 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+}
+
+.public-page ::selection { background: #bfe8d2; color: var(--lh-deeper); }
+
+/* Display headings get a softer, more editorial serif. */
+.public-page h1,
+.public-page .auth-story h1,
+.public-page .dashboard-heading h1,
+.public-page .public-detail h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -.03em;
+    font-optical-sizing: auto;
+}
+.public-page h2, .public-page h3 { letter-spacing: -.02em; }
+
+/* ---------- 2. Ambient 3D background ---------- */
+.lh-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+.lh-ambient span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: .55;
+    animation: lh-drift 22s ease-in-out infinite alternate;
+}
+.lh-ambient span:nth-child(1) { width: 34rem; height: 34rem; top: -10rem; right: -8rem; background: radial-gradient(circle, rgba(47, 182, 124, .35), transparent 70%); }
+.lh-ambient span:nth-child(2) { width: 28rem; height: 28rem; bottom: -10rem; left: -8rem; background: radial-gradient(circle, rgba(242, 165, 65, .22), transparent 70%); animation-duration: 28s; }
+.lh-ambient span:nth-child(3) { width: 22rem; height: 22rem; top: 40%; left: 45%; background: radial-gradient(circle, rgba(29, 122, 76, .16), transparent 70%); animation-duration: 34s; }
+@keyframes lh-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(-4rem, 3rem, 0) scale(1.12); }
+}
+
+/* ---------- 3. Glass header & navigation ---------- */
+.public-page header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-block: 1rem;
+    background: var(--lh-glass);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
+    border-bottom: 1px solid rgba(255, 255, 255, .6);
+    box-shadow: 0 1px 0 rgba(18, 64, 42, .06);
+    transition: box-shadow .25s ease, background .25s ease, padding .25s ease;
+}
+.public-page header.is-scrolled {
+    background: rgba(255, 255, 255, .86);
+    box-shadow: 0 1px 0 rgba(18, 64, 42, .06), 0 12px 30px -12px rgba(11, 42, 28, .18);
+}
+.public-page header .brand {
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -.02em;
+    color: var(--lh-deeper);
+}
+.public-page header .brand::before {
+    content: 'L';
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: .85rem;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    background: var(--lh-grad-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(0, 0, 0, .18), 0 6px 14px -4px rgba(29, 122, 76, .55);
+    transform: perspective(300px) rotateX(10deg) rotateY(-12deg);
+}
+.public-page header .brand::after { font-weight: 500; letter-spacing: .02em; }
+
+.public-page nav { gap: .35rem; align-items: center; }
+.public-page nav a {
+    position: relative;
+    padding: .5rem .85rem;
+    border-radius: 999px;
+    color: #2b4a3b;
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.public-page nav a:hover {
+    color: var(--lh-deeper);
+    background: rgba(29, 122, 76, .08);
+    text-decoration: none;
+}
+.public-page nav a.is-active {
+    color: var(--public-accent);
+    background: #fff;
+    box-shadow: var(--lh-shadow-sm), var(--lh-highlight);
+}
+/* Register = primary call to action, Login = outlined, Logout = quiet. */
+.public-page nav a[href*="Register.aspx"] {
+    color: #fff;
+    background: var(--lh-grad-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 0 #0e4d2f, 0 8px 18px -6px rgba(29, 122, 76, .6);
+}
+.public-page nav a[href*="Register.aspx"]:hover { color: #fff; transform: translateY(-1px); }
+.public-page nav a[href*="Login.aspx"] { border: 1px solid var(--public-border); background: #fff; box-shadow: var(--lh-shadow-sm); }
+.public-page nav a[href*="Logout.aspx"] { color: #8a4b3d; }
+.public-page nav a[href*="Logout.aspx"]:hover { background: #fbeee9; color: #7a3a2c; }
+
+/* ---------- 4. Footer ---------- */
+.public-page footer {
+    margin-top: 4rem;
+    padding: 2rem 4%;
+    border-top: 0;
+    color: #cfe3d7;
+    background: var(--lh-grad-deep);
+    font-size: .88rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.public-page footer p { letter-spacing: .01em; }
+
+/* ---------- 5. Buttons (3D raised with press feedback) ---------- */
+.public-page .public-button,
+.public-page .auth-button,
+.public-page .admin-primary,
+.public-page .admin-management-card .admin-manage-button,
+.public-page .app-page input[type="submit"],
+.public-page .app-page input[type="button"] {
+    position: relative;
+    border: 0;
+    border-radius: .8rem;
+    color: #fff;
+    background: var(--lh-grad-accent);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .28),
+        inset 0 -2px 0 rgba(0, 0, 0, .12),
+        0 4px 0 #0e4d2f,
+        0 10px 22px -8px rgba(29, 122, 76, .65);
+    font-weight: 700;
+    letter-spacing: .01em;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.public-page .public-button { padding: .85rem 1.35rem; }
+.public-page .public-button:hover,
+.public-page .auth-button:hover,
+.public-page .admin-primary:hover,
+.public-page .admin-management-card .admin-manage-button:hover,
+.public-page .app-page input[type="submit"]:hover,
+.public-page .app-page input[type="button"]:hover {
+    color: #fff;
+    background: var(--lh-grad-accent);
+    filter: brightness(1.07) saturate(1.05);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .3),
+        inset 0 -2px 0 rgba(0, 0, 0, .12),
+        0 6px 0 #0e4d2f,
+        0 16px 30px -10px rgba(29, 122, 76, .7);
+}
+.public-page .public-button:active,
+.public-page .auth-button:active,
+.public-page .admin-primary:active,
+.public-page .admin-management-card .admin-manage-button:active,
+.public-page .app-page input[type="submit"]:active,
+.public-page .app-page input[type="button"]:active {
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, .18), 0 1px 0 #0e4d2f, 0 4px 10px -4px rgba(29, 122, 76, .5);
+}
+/* Secondary buttons: raised white "keycap". */
+.public-page .public-button.public-button-secondary {
+    color: var(--public-accent);
+    background: linear-gradient(180deg, #ffffff 0%, #f1f7f2 100%);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--public-border), 0 4px 0 #cfe0d4, 0 10px 22px -10px rgba(11, 42, 28, .25);
+}
+.public-page .public-button.public-button-secondary:hover {
+    color: var(--public-hover);
+    background: linear-gradient(180deg, #ffffff 0%, #eaf5ed 100%);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--public-border), 0 6px 0 #cfe0d4, 0 16px 28px -12px rgba(11, 42, 28, .3);
+}
+.public-page .public-button.public-button-secondary:active {
+    box-shadow: inset 0 2px 4px rgba(11, 42, 28, .1), 0 0 0 1px var(--public-border), 0 1px 0 #cfe0d4;
+}
+/* Small neutral buttons inside admin editors stay light. */
+.public-page .admin-workspace button {
+    border: 1px solid var(--public-border);
+    border-radius: .6rem;
+    background: linear-gradient(180deg, #fff, #f0f6f1);
+    box-shadow: var(--lh-highlight), 0 2px 0 #d5e3d9, var(--lh-shadow-sm);
+    color: var(--lh-deeper);
+    font-weight: 600;
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+.public-page .admin-workspace button:hover:not(:disabled) { transform: translateY(-1px); }
+.public-page .admin-workspace button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 3px rgba(11, 42, 28, .12); }
+
+/* ---------- 6. Form fields ---------- */
+.public-page .public-field input,
+.public-page .public-field select,
+.public-page .form-field input,
+.public-page .app-page input[type="text"],
+.public-page .app-page input[type="email"],
+.public-page .app-page input[type="password"],
+.public-page .app-page input[type="number"],
+.public-page .app-page input:not([type]),
+.public-page .app-page select,
+.public-page .app-page textarea {
+    border: 1px solid rgba(18, 64, 42, .18);
+    border-radius: .75rem;
+    background: linear-gradient(180deg, #fbfdfb 0%, #ffffff 100%);
+    box-shadow: inset 0 2px 4px rgba(11, 42, 28, .06), 0 1px 0 #fff;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.public-page .public-field input:hover,
+.public-page .form-field input:hover,
+.public-page .app-page input[type="text"]:hover,
+.public-page .app-page select:hover,
+.public-page .app-page textarea:hover { border-color: rgba(18, 64, 42, .32); }
+.public-page .public-field input:focus,
+.public-page .public-field select:focus,
+.public-page .form-field input:focus,
+.public-page .app-page input:focus,
+.public-page .app-page select:focus,
+.public-page .app-page textarea:focus {
+    outline: none;
+    border-color: var(--public-accent);
+    background: #fff;
+    box-shadow: inset 0 1px 2px rgba(11, 42, 28, .05), 0 0 0 4px rgba(47, 182, 124, .2);
+}
+.public-page input[type="radio"],
+.public-page input[type="checkbox"] { accent-color: var(--public-accent); width: 1.1rem; height: 1.1rem; vertical-align: -.15rem; }
+
+/* ---------- 7. Home hero ---------- */
+.public-hero { position: relative; padding-block: 5rem 4rem; gap: 3.5rem; }
+.public-hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 26rem;
+    height: 26rem;
+    right: 2%;
+    top: 8%;
+    border-radius: 50%;
+    border: 1px dashed rgba(29, 122, 76, .25);
+    animation: lh-spin 60s linear infinite;
+}
+@keyframes lh-spin { to { transform: rotate(360deg); } }
+.public-page .public-hero h1 {
+    font-size: clamp(2.6rem, 5vw, 4.5rem);
+    background: linear-gradient(120deg, var(--lh-deeper) 0%, #145a38 45%, #22a06a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--lh-deeper);
+    padding-bottom: .08em;
+}
+.public-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .38rem .8rem;
+    border-radius: 999px;
+    background: rgba(29, 122, 76, .09);
+    box-shadow: inset 0 0 0 1px rgba(29, 122, 76, .14);
+    letter-spacing: .14em;
+}
+.public-eyebrow::before {
+    content: '';
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: var(--lh-accent-2);
+    box-shadow: 0 0 0 3px rgba(47, 182, 124, .25);
+}
+.public-lead { font-size: 1.12rem; line-height: 1.75; }
+
+.public-hero-art {
+    position: relative;
+    border-radius: 2rem;
+    padding: 1.75rem 1.25rem 1rem;
+    background: linear-gradient(160deg, #ffffff 0%, #e7f3eb 100%);
+    border: 1px solid rgba(255, 255, 255, .9);
+    box-shadow:
+        var(--lh-highlight),
+        22px 22px 0 -6px #d4ebdc,
+        44px 44px 0 -12px #e7f3eb,
+        var(--lh-shadow-xl);
+    transform: perspective(1400px) rotateY(-10deg) rotateX(5deg) rotateZ(.5deg);
+    transform-style: preserve-3d;
+    animation: lh-float 7s ease-in-out infinite;
+    transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.public-hero-art img { border-radius: 1.25rem; box-shadow: 0 18px 30px -18px rgba(11, 42, 28, .45); }
+.public-hero-art p {
+    margin: 1rem 0 .25rem;
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 1.3rem;
+    color: var(--lh-deeper);
+}
+@keyframes lh-float {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -14px; }
+}
+
+.public-account-prompt { font-size: .95rem; }
+
+.public-intro {
+    position: relative;
+    max-width: none;
+    margin-top: 1rem;
+    padding: 2.5rem;
+    border: 0;
+    border-radius: var(--lh-radius-lg);
+    background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7));
+    box-shadow: var(--lh-highlight), var(--lh-shadow-md);
+    overflow: hidden;
+}
+.public-intro::after {
+    content: '';
+    position: absolute;
+    right: -4rem;
+    top: -4rem;
+    width: 14rem;
+    height: 14rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(47, 182, 124, .22), transparent 70%);
+}
+.public-intro h2 { max-width: 40rem; }
+.public-intro p:last-child { max-width: 46rem; }
+
+.public-section { padding-block: 3.5rem 1rem; }
+.public-page-heading { padding-block: 4rem 2rem; }
+.public-page .public-page-heading h1 { font-size: clamp(2.5rem, 4.8vw, 4rem); }
+
+/* ---------- 8. Lesson cards (3D tilt + lift) ---------- */
+.public-lesson-grid { gap: 1.75rem; perspective: 1600px; }
+.public-lesson-card,
+.public-page .dashboard-card,
+.public-about-panel,
+.public-page .admin-management-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0px;
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+    transform-style: preserve-3d;
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, border-color .35s ease;
+    will-change: transform;
+}
+.public-lesson-card::after,
+.public-page .dashboard-card::after,
+.public-about-panel::after,
+.public-page .admin-management-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(600px circle at var(--mx) var(--my), rgba(255, 255, 255, .55), transparent 40%);
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+.public-lesson-card:hover::after,
+.public-page .dashboard-card:hover::after,
+.public-about-panel:hover::after,
+.public-page .admin-management-card:hover::after { opacity: 1; }
+.public-lesson-card:hover,
+.public-page .dashboard-card:hover,
+.public-about-panel:hover,
+.public-page .admin-management-card:hover { --lift: -8px; box-shadow: var(--lh-shadow-xl); }
+
+.public-lesson-card {
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 1.4rem;
+    background: #fff;
+    box-shadow: var(--lh-highlight), var(--lh-shadow-md);
+}
+.public-lesson-image {
+    transform: scale(1.001);
+    transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.public-lesson-card:hover .public-lesson-image { transform: scale(1.06); }
+.public-card-body { padding: 1.5rem; }
+.public-category {
+    align-self: flex-start;
+    margin-bottom: .9rem;
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #e3f4ea, #d2ecdd);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(11, 42, 28, .08);
+    color: var(--lh-deep);
+    font-size: .68rem;
+}
+.public-card-body h3 { font-size: 1.28rem; color: var(--lh-deeper); }
+.public-card-action { border-top: 1px dashed var(--public-border); }
+.public-card-action a { font-weight: 700; text-decoration: none; }
+.public-card-action a:hover { text-decoration: underline; }
+
+/* ---------- 9. Filters, notices, about & detail ---------- */
+.public-filters {
+    padding: 1.6rem;
+    border-radius: var(--lh-radius-lg);
+    background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(240, 248, 243, .9));
+    border: 1px solid rgba(255, 255, 255, .9);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-lg);
+}
+.public-clear { font-weight: 600; }
+.public-results-count {
+    padding: .35rem .8rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--lh-shadow-sm);
+    font-size: .88rem;
+}
+.public-results-count:empty { display: none; }
+.public-notice {
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: var(--lh-radius-lg);
+    background: linear-gradient(135deg, #f0f8f3, #e3f2e9);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-md);
+}
+
+.public-about-grid { gap: 1.6rem; perspective: 1600px; }
+.public-about-panel {
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: var(--lh-radius-lg);
+    background: linear-gradient(160deg, #ffffff 0%, #f5faf6 100%);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-md);
+    overflow: hidden;
+}
+.public-about-panel::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--lh-accent-2), var(--public-accent), var(--lh-warm));
+}
+.public-about-panel li { margin-bottom: .4rem; }
+.public-about-panel li::marker { color: var(--lh-accent-2); }
+
+.public-meal-teaser {
+    position: relative;
+    margin-top: 3.5rem;
+    padding: 2.75rem;
+    border-radius: 1.75rem;
+    color: #e4f2ea;
+    background: var(--lh-grad-deep);
+    box-shadow: var(--lh-shadow-xl), inset 0 1px 0 rgba(255, 255, 255, .08);
+    overflow: hidden;
+}
+.public-meal-teaser::before,
+.public-meal-teaser::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.public-meal-teaser::before { width: 18rem; height: 18rem; right: -5rem; top: -7rem; background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, .22), rgba(47, 182, 124, .25) 40%, transparent 70%); }
+.public-meal-teaser::after { width: 9rem; height: 9rem; right: 22%; bottom: -5rem; background: radial-gradient(circle at 35% 35%, rgba(242, 165, 65, .55), rgba(242, 165, 65, .1) 60%, transparent 72%); }
+.public-meal-teaser > * { position: relative; z-index: 1; }
+.public-meal-teaser h2 { color: #fff; }
+.public-meal-teaser p { color: #c7dfd1; }
+.public-meal-teaser .public-eyebrow { color: #bdf0d4; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.public-meal-teaser .public-button {
+    color: var(--lh-deeper);
+    background: linear-gradient(180deg, #ffffff, #e9f6ee);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 0 #9fcdb2, 0 14px 28px -10px rgba(0, 0, 0, .5);
+}
+.public-meal-teaser .public-button:hover { color: var(--lh-deeper); background: linear-gradient(180deg, #ffffff, #e9f6ee); box-shadow: inset 0 1px 0 #fff, 0 6px 0 #9fcdb2, 0 18px 32px -10px rgba(0, 0, 0, .55); }
+
+.public-detail-card {
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 1.75rem;
+    padding: 2.75rem;
+    box-shadow: var(--lh-highlight), var(--lh-shadow-xl);
+}
+.public-detail-copy { font-size: 1.05rem; }
+
+/* ---------- 10. Internal app pages ---------- */
+.public-page .app-page:not(.meal-builder-page) {
+    position: relative;
+    padding: 2.75rem;
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 1.75rem;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-xl);
+    overflow: hidden;
+    overflow: clip; /* clip (not hidden) keeps position: sticky working inside */
+}
+.public-page .app-page:not(.meal-builder-page)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--lh-accent-2), var(--public-accent) 50%, var(--lh-warm));
+}
+.public-page .app-page > h1 { font-size: clamp(2.1rem, 3.6vw, 3rem); color: var(--lh-deeper); }
+.public-page .app-page h2 {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    border-bottom: 1px solid var(--public-border);
+    color: var(--lh-deeper);
+}
+.public-page .app-page h2::before {
+    content: '';
+    flex: 0 0 auto;
+    width: .55rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--lh-accent-2), var(--public-accent));
+    box-shadow: 0 3px 8px -2px rgba(29, 122, 76, .5);
+}
+/* Headings inside admin cards / meal builder keep their own look. */
+.public-page .admin-management-card h2::before,
+.public-page .admin-section-heading h2::before,
+.public-page .meal-builder-page h2::before,
+.public-page .dashboard-card h2::before { content: none; }
+
+/* Stat tiles */
+.public-page .app-stats,
+.public-page .admin-workspace .admin-stats,
+.public-page .dashboard-shell > ul { gap: 1.1rem; perspective: 1200px; }
+.public-page .app-stats li,
+.public-page .admin-stats li,
+.public-page .dashboard-shell > ul li {
+    position: relative;
+    padding: 1.35rem 1.4rem;
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 1.15rem;
+    background: linear-gradient(160deg, #ffffff 0%, #eef7f1 100%);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-md);
+    color: var(--public-muted);
+    font-size: .88rem;
+    font-weight: 600;
+    overflow: hidden;
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease;
+}
+.public-page .app-stats li:hover,
+.public-page .admin-stats li:hover,
+.public-page .dashboard-shell > ul li:hover { transform: translateY(-4px) rotateX(4deg); box-shadow: var(--lh-highlight), var(--lh-shadow-lg); }
+.public-page .app-stats li::after,
+.public-page .admin-stats li::after,
+.public-page .dashboard-shell > ul li::after {
+    content: '';
+    position: absolute;
+    right: -1.5rem;
+    bottom: -1.5rem;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(47, 182, 124, .28), transparent 70%);
+}
+.public-page .app-stats strong,
+.public-page .admin-stats strong,
+.public-page .dashboard-shell > ul strong {
+    margin-top: .35rem;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--lh-deep), #22a06a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--public-accent);
+}
+
+/* Fieldsets (quiz questions, editors) as floating cards */
+.public-page .app-page fieldset {
+    margin: 1.25rem 0;
+    padding: 1.5rem 1.6rem;
+    border: 1px solid var(--public-border);
+    border-radius: 1.15rem;
+    background: linear-gradient(180deg, #fff, #f8fbf9);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-sm);
+    transition: box-shadow .25s ease, border-color .25s ease;
+}
+.public-page .app-page fieldset:hover { border-color: rgba(29, 122, 76, .3); box-shadow: var(--lh-highlight), var(--lh-shadow-md); }
+.public-page .app-page legend {
+    padding: .3rem .8rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--lh-shadow-sm), inset 0 0 0 1px var(--public-border);
+    font-weight: 700;
+    color: var(--lh-deeper);
+}
+.public-page .app-page fieldset table td label { cursor: pointer; font-weight: 500; }
+
+/* Data tables */
+.public-page .app-page table,
+.public-page .dashboard-shell table {
+    border: 1px solid var(--public-border);
+    border-radius: 1.1rem;
+    background: #fff;
+    box-shadow: var(--lh-shadow-md);
+}
+.public-page .app-page fieldset table { box-shadow: none; border: 0; background: transparent; }
+.public-page .app-page table th,
+.public-page .dashboard-shell table th {
+    background: linear-gradient(180deg, #f2f9f4, #e6f2ea);
+    color: var(--lh-deep);
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.public-page .app-page table tr,
+.public-page .dashboard-shell table tr { transition: background .15s ease; }
+.public-page .app-page table tr:hover td,
+.public-page .dashboard-shell table tr:hover td { background: #f3faf6; }
+.public-page .app-page fieldset table tr:hover td { background: transparent; }
+.public-page .app-page table td a { font-weight: 600; }
+
+/* Status / alert messages */
+.public-page .app-page [role="status"]:not(:empty),
+.public-page .app-page [role="alert"]:not(:empty) {
+    border: 0;
+    border-left: 4px solid var(--lh-accent-2);
+    border-radius: .8rem;
+    background: linear-gradient(90deg, #eaf7ef, #f6fbf8);
+    box-shadow: var(--lh-shadow-sm);
+}
+
+/* ---------- 11. Auth pages ---------- */
+.public-page .auth-layout {
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 2rem;
+    background: #fff;
+    box-shadow: var(--lh-shadow-xl);
+}
+.public-page .auth-story {
+    color: #fff;
+    background: var(--lh-grad-deep);
+    padding: 3.25rem 2.75rem;
+}
+.public-page .auth-story::after {
+    content: '';
+    position: absolute;
+    width: 20rem;
+    height: 20rem;
+    right: -8rem;
+    top: -8rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, .18), rgba(47, 182, 124, .2) 45%, transparent 70%);
+    pointer-events: none;
+}
+.public-page .auth-story h1 { color: #fff; position: relative; z-index: 1; }
+.public-page .auth-story > p { color: #c7dfd1; position: relative; z-index: 1; }
+.public-page .auth-story .public-eyebrow { color: #bdf0d4; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); align-self: flex-start; }
+.public-page .auth-illustration {
+    position: relative;
+    z-index: 1;
+    border-radius: 1.4rem;
+    box-shadow: 16px 16px 0 -4px rgba(255, 255, 255, .08), 0 30px 60px -20px rgba(0, 0, 0, .6);
+    transform: perspective(1200px) rotateY(10deg) rotateX(6deg);
+    animation: lh-float 7s ease-in-out infinite;
+}
+.public-page .auth-card { padding: 3.25rem 3rem; }
+.public-page .auth-card > .public-eyebrow { margin-bottom: .5rem; }
+.public-page .auth-card h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 2rem; color: var(--lh-deeper); }
+.public-page .form-field > label { font-weight: 700; font-size: .84rem; }
+.public-page .form-field input { min-height: 3.1rem; }
+.public-page .password-toggle { border-radius: .55rem; }
+.public-page .password-toggle:hover { background: var(--public-soft); }
+.public-page .auth-button { min-height: 3.2rem; font-size: 1rem; margin-top: .5rem; }
+.public-page .admin-note {
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #f1f8f4, #e8f3ec);
+    box-shadow: inset 0 0 0 1px var(--public-border);
+}
+.public-page .form-success, .public-page .form-error, .public-page .validation-summary { border-radius: .85rem; box-shadow: var(--lh-shadow-sm); }
+
+/* ---------- 12. Student dashboard ---------- */
+.public-page .dashboard-heading,
+.public-page .admin-workspace .admin-hero {
+    position: relative;
+    padding: 2.75rem;
+    border: 0;
+    border-radius: 1.75rem;
+    color: #fff;
+    background: var(--lh-grad-deep);
+    box-shadow: var(--lh-shadow-xl), inset 0 1px 0 rgba(255, 255, 255, .08);
+    overflow: hidden;
+}
+.public-page .dashboard-heading::after,
+.public-page .admin-workspace .admin-hero::after {
+    content: '';
+    position: absolute;
+    width: 22rem;
+    height: 22rem;
+    right: -6rem;
+    top: -10rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, .2), rgba(47, 182, 124, .25) 45%, transparent 70%);
+    pointer-events: none;
+}
+.public-page .dashboard-heading h1,
+.public-page .admin-workspace .admin-hero h1 { color: #fff; position: relative; z-index: 1; margin: .9rem 0 .6rem; }
+.public-page .dashboard-heading p,
+.public-page .admin-workspace .admin-hero p { color: #c7dfd1; position: relative; z-index: 1; margin-bottom: 0; }
+.public-page .dashboard-heading .public-eyebrow,
+.public-page .admin-workspace .admin-hero .public-eyebrow { color: #bdf0d4; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
+
+.public-page .dashboard-grid { gap: 1.5rem; perspective: 1600px; margin-top: 2rem; }
+.public-page .dashboard-card {
+    padding: 1.9rem;
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 1.4rem;
+    background: linear-gradient(160deg, #ffffff 0%, #f2f9f4 100%);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-md);
+}
+.public-page .dashboard-card:hover { background: linear-gradient(160deg, #ffffff 0%, #e8f5ed 100%); border-color: rgba(255, 255, 255, .9); }
+.public-page .dashboard-card h2 { color: var(--lh-deeper); }
+.public-page .card-number {
+    display: inline-grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: .85rem;
+    color: #fff;
+    background: var(--lh-grad-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(0, 0, 0, .15), 0 8px 16px -6px rgba(29, 122, 76, .6);
+    font-size: .8rem;
+    transform: translateZ(30px);
+}
+.public-page .dashboard-more {
+    border-radius: 1.4rem;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(236, 246, 240, .9));
+    box-shadow: var(--lh-highlight), var(--lh-shadow-md);
+}
+.public-page .dashboard-more h2 { margin-top: 0; }
+.public-page .dashboard-more a { font-weight: 700; }
+
+/* ---------- 13. Admin workspace ---------- */
+.public-page .admin-workspace .admin-hero { margin-bottom: 2.5rem; }
+.public-page .admin-management-grid { gap: 1.5rem; perspective: 1600px; }
+.public-page .admin-management-card {
+    padding: 1.9rem;
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 1.4rem;
+    background: linear-gradient(160deg, #ffffff 0%, #f2f9f4 100%);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-md);
+}
+.public-page .admin-card-icon {
+    width: 3.4rem;
+    height: 3.4rem;
+    border-radius: 1rem;
+    font-size: 1.6rem;
+    background: linear-gradient(145deg, #ffffff, #dcefe3);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(29, 122, 76, .12), 0 10px 18px -8px rgba(11, 42, 28, .35);
+    transform: translateZ(30px);
+}
+.public-page .admin-management-card .admin-manage-button { padding: .9rem 1.1rem; }
+.public-page .admin-section-heading h2 { color: var(--lh-deeper); }
+.public-page .lesson-library-heading h1 { font-family: 'Fraunces', Georgia, serif; }
+.public-page .lesson-library-filters {
+    margin: .5rem 0 1rem;
+    padding: 1.25rem;
+    border-radius: 1.15rem;
+    background: linear-gradient(135deg, #f6fbf8, #edf6f0);
+    box-shadow: inset 0 0 0 1px var(--public-border);
+}
+.public-page .lesson-library table tbody tr:nth-child(even) { background: #f8fbf9; }
+.public-page .lesson-new-category,
+.public-page .section-toolbox,
+.public-page .lesson-content-block {
+    border-color: var(--public-border);
+    border-radius: 1rem;
+    box-shadow: var(--lh-highlight), var(--lh-shadow-sm);
+}
+.public-page .section-toolbox { top: calc(var(--lh-header-h) + 1rem); background: linear-gradient(180deg, #f6fbf8, #eaf5ee); }
+
+/* ---------- 14. Meal Builder ---------- */
+.public-page .meal-panel {
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 1.5rem;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+    box-shadow: var(--lh-highlight), var(--lh-shadow-lg);
+}
+.public-page .meal-builder-plans-link { box-shadow: var(--lh-shadow-sm), var(--lh-highlight); transition: transform .15s ease, box-shadow .15s ease; }
+.public-page .meal-builder-plans-link:hover { transform: translateY(-2px); box-shadow: var(--lh-shadow-md); }
+.public-page .ingredient-card { box-shadow: var(--lh-shadow-sm); transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease, translate .16s ease; }
+.public-page .ingredient-card:hover { translate: 0 -2px; box-shadow: var(--lh-shadow-md); }
+.public-page .ingredient-image-wrap,
+.public-page .bowl-ingredient-image {
+    background: linear-gradient(145deg, #ffffff, #e3f2e8);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 10px -4px rgba(11, 42, 28, .25);
+}
+.public-page .ingredient-add {
+    background: var(--lh-grad-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 0 #0e4d2f;
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+.public-page .ingredient-add:hover { background: var(--lh-grad-accent); filter: brightness(1.06); }
+.public-page .ingredient-add:active { transform: translateY(2px); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .2), 0 1px 0 #0e4d2f; }
+.public-page .bowl-drop-zone {
+    background:
+        radial-gradient(circle at 50% 46%, #ffffff 0 18%, rgba(236, 247, 239, .95) 48%, rgba(214, 236, 222, .9) 100%);
+}
+.public-page .meal-bowl-image {
+    filter: drop-shadow(0 30px 24px rgba(11, 42, 28, .2));
+    animation: lh-float 6s ease-in-out infinite;
+}
+.public-page .bowl-drop-prompt { box-shadow: var(--lh-shadow-md); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.public-page .bowl-item-badge { box-shadow: inset 0 0 0 1px rgba(29, 122, 76, .15); }
+.public-page .calorie-total {
+    position: relative;
+    background: var(--lh-grad-deep);
+    box-shadow: var(--lh-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, .1);
+    overflow: hidden;
+}
+.public-page .calorie-total::after {
+    content: '';
+    position: absolute;
+    width: 9rem;
+    height: 9rem;
+    right: -3rem;
+    top: -3rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, .25), rgba(47, 182, 124, .2) 50%, transparent 72%);
+}
+.public-page .calorie-total > span { font-family: 'Fraunces', Georgia, serif; font-weight: 600; }
+.public-page .macro-progress { box-shadow: inset 0 1px 2px rgba(11, 42, 28, .12); height: .5rem; }
+.public-page .macro-progress-fill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+.public-page .serving-stepper { background: #fff; box-shadow: var(--lh-shadow-sm); }
+.public-page .daily-value-note { box-shadow: inset 0 0 0 1px var(--public-border); }
+.public-page .nutrition-panel { top: calc(var(--lh-header-h) + 1rem); }
+
+/* ---------- 15. Scroll reveal (only when JS is running) ---------- */
+.lh-js .lh-reveal { opacity: 0; translate: 0 24px; transition: opacity .7s ease, translate .7s cubic-bezier(.2, .8, .2, 1); }
+.lh-js .lh-reveal.is-visible { opacity: 1; translate: 0 0; }
+
+/* ---------- 16. Responsive ---------- */
+@media (max-width: 900px) {
+    .public-hero::before { display: none; }
+    .public-hero-art { transform: none; box-shadow: var(--lh-highlight), 14px 14px 0 -4px #d4ebdc, var(--lh-shadow-lg); }
+}
+@media (max-width: 720px) {
+    .public-page header { position: relative; }
+    .public-page .nutrition-panel, .public-page .section-toolbox { top: 1rem; }
+}
+@media (max-width: 600px) {
+    .public-page .app-page { padding: 1.5rem; border-radius: 1.25rem; }
+    .public-page .dashboard-heading, .public-page .admin-workspace .admin-hero { padding: 1.75rem; border-radius: 1.25rem; }
+    .public-intro, .public-meal-teaser, .public-detail-card { padding: 1.6rem; }
+    .public-page .auth-story { padding: 2rem 1.6rem; }
+    .public-page .auth-card { padding: 2rem 1.6rem; }
+    .public-page nav a { padding: .4rem .65rem; }
+}
+
+/* ---------- 17. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .lh-ambient span,
+    .public-hero::before,
+    .public-hero-art,
+    .public-page .auth-illustration,
+    .public-page .meal-bowl-image { animation: none; }
+    .public-lesson-card, .public-page .dashboard-card, .public-about-panel, .public-page .admin-management-card { transition: none; }
+    .lh-js .lh-reveal { opacity: 1; translate: none; transition: none; }
+}
+
+/* ---------- 18. Heading fixes inside cards (keep card headings compact) ---------- */
+.public-page .admin-management-card h2,
+.public-page .admin-section-heading h2,
+.public-page .dashboard-card h2 {
+    display: block;
+    margin: 1rem 0 .55rem;
+    padding: 0;
+    border: 0;
+    font-size: 1.3rem;
+    line-height: 1.25;
+}
+.public-page .admin-section-heading h2 { margin: 2.5rem 0 .35rem; font-size: 1.55rem; }
+.public-page .admin-management-card h2 { margin-top: 0; }
+.public-page .dashboard-grid { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); }
+.public-page .auth-switch { margin-top: 1.5rem; }
+@media (max-width: 600px) {
+    .public-page .dashboard-grid { grid-template-columns: 1fr; }
+}
