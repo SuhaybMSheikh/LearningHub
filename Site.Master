@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" />
-    <link rel="stylesheet" type="text/css" href="~/Content/Theme3D.css?v=1" runat="server" />
+    <link rel="stylesheet" type="text/css" href="~/Content/Theme3D.css?v=2" runat="server" />
 </head>
 <body class="public-page">
     <div class="lh-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -48,7 +48,8 @@
         <footer>
             <p>&copy; <%= DateTime.Now.Year %> LearningHub - CT050-3-2-WAPP Group Assignment</p>
         </footer>
-        <script src="<%= ResolveUrl("~/Scripts/ui-effects.js") %>?v=1" defer="defer"></script>
+        <script src="<%= ResolveUrl("~/Scripts/lenis.min.js") %>" defer="defer"></script>
+        <script src="<%= ResolveUrl("~/Scripts/ui-effects.js") %>?v=2" defer="defer"></script>
     </form>
 </body>
 </html>
