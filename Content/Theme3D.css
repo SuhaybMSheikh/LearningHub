@@ -1145,49 +1145,6 @@ body.lh-header-hidden .nutrition-panel, body.lh-header-hidden .section-toolbox {
     animation: lh-cue 1.8s ease-in-out infinite;
 }
 
-/* ---------- Marquee ribbons ---------- */
-.lh-marquee {
-    position: relative;
-    width: 100vw;
-    height: 10rem;
-    margin: 0 0 2.5rem calc(50% - 50vw);
-    overflow: hidden;
-    pointer-events: none;
-}
-.lh-marquee-band {
-    position: absolute;
-    top: 50%;
-    left: -5vw;
-    width: 110vw;
-    padding-block: 1.05rem;
-    overflow: hidden;
-}
-.lh-marquee-main {
-    z-index: 2;
-    color: #fff;
-    background: var(--lh-grad-deep);
-    box-shadow: var(--lh-shadow-lg);
-    transform: translateY(-50%) rotate(-2.5deg);
-}
-.lh-marquee-back {
-    z-index: 1;
-    color: var(--lh-deep);
-    background: #d3ecdb;
-    transform: translateY(-50%) rotate(2deg);
-}
-.lh-marquee-track {
-    display: flex;
-    align-items: center;
-    gap: 2.2rem;
-    width: max-content;
-    white-space: nowrap;
-    will-change: transform;
-}
-.lh-marquee-main span { font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 600; letter-spacing: -.02em; }
-.lh-marquee-main img { width: 2.6rem; height: 2.6rem; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .3)); }
-.lh-marquee-back span { font-size: clamp(1rem, 1.8vw, 1.3rem); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.lh-marquee-back b { color: var(--public-accent); font-size: 1.1rem; }
-
 /* ---------- Scroll-linked statement ---------- */
 .public-intro.lh-statement { padding: clamp(1.8rem, 4vw, 3.75rem); margin-top: 0; }
 .public-page .public-intro.lh-statement h2 {
@@ -1275,7 +1232,6 @@ body.lh-header-hidden .nutrition-panel, body.lh-header-hidden .section-toolbox {
 .public-meal-teaser > .lh-teaser-bowl { position: relative; right: auto; bottom: auto; width: min(90%, 24rem); margin: .5rem auto -5.5rem; align-self: center; }
 }
 @media (max-width: 600px) {
-    .lh-marquee { height: 8rem; }
     .lh-to-top { right: .9rem; bottom: .9rem; width: 3rem; height: 3rem; }
     .public-page .public-meal-teaser.public-meal-teaser { padding: 1.6rem; }
 }
@@ -1291,4 +1247,35 @@ body.lh-header-hidden .nutrition-panel, body.lh-header-hidden .section-toolbox {
     .public-page .public-detail { animation: none !important; }
     .public-page header, .public-page header.is-hidden { transform: none; }
     .lh-js .lh-reveal { translate: none; scale: none; }
+}
+
+/* ---------- Smooth hand-off from the hero to the next section ----------
+   --hp (0 -> 1) is set on the hero while it scrolls away; --sp (0 -> 1) on the
+   statement card as it arrives. Both default to "finished" when JS is off. */
+.lh-hero-copy {
+    opacity: calc(1 - var(--hp, 0) * 1.25);
+    transform: translate3d(0, calc(var(--hp, 0) * -90px), 0);
+    will-change: transform, opacity;
+}
+.lh-hero-visual {
+    opacity: calc(1 - var(--hp, 0) * .85);
+    scale: calc(1 - var(--hp, 0) * .14);
+}
+.lh-scroll-cue { opacity: calc(1 - var(--hp, 0) * 5); bottom: 3.2rem; }
+.public-intro.lh-statement {
+    position: relative;
+    z-index: 4;
+    margin-top: -2.5rem;
+    transform-origin: 50% 0;
+    transform: translate3d(0, calc((1 - var(--sp, 1)) * 120px), 0) scale(calc(.9 + var(--sp, 1) * .1));
+    opacity: calc(.55 + var(--sp, 1) * .45);
+    border-radius: calc(3rem - var(--sp, 1) * 1.5rem);
+    will-change: transform;
+}
+@media (max-width: 900px) {
+    .lh-hero-copy, .lh-hero-visual { opacity: 1; transform: none; scale: none; }
+    .public-intro.lh-statement { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lh-hero-copy, .lh-hero-visual, .public-intro.lh-statement { opacity: 1; transform: none; scale: none; }
 }

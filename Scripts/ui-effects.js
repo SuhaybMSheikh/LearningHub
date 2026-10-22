@@ -145,6 +145,8 @@
     /* ------------------------------------------------------------------
        8. Frame loop - one requestAnimationFrame drives everything above.
        ------------------------------------------------------------------ */
+    var heroEl = document.querySelector(".lh-hero");
+    var statementEl = document.querySelector(".lh-statement");
     var lastY = scrollY();
     var direction = 1;
     var viewportH = window.innerHeight;
@@ -190,6 +192,19 @@
             if (item.rotate) { item.el.style.setProperty("--pr", turn.toFixed(2) + "deg"); }
         }
 
+        /* Hero hands off to the statement card: hero fades/lifts, card rises and settles. */
+        if (heroEl && !reduceMotion && window.innerWidth > 900) {
+            var hp = clamp(y / (heroEl.offsetHeight * 0.85), 0, 1);
+            heroEl.style.setProperty("--hp", hp.toFixed(3));
+        }
+        if (statementEl && !reduceMotion && window.innerWidth > 900) {
+            var sr = statementEl.parentElement ? statementEl.getBoundingClientRect() : null;
+            /* Measure without our own transform: use the hero bottom as the anchor. */
+            var heroBottom = heroEl ? heroEl.getBoundingClientRect().bottom : sr.top;
+            var sp = clamp(1 - (heroBottom - viewportH * 0.35) / (viewportH * 0.6), 0, 1);
+            statementEl.style.setProperty("--sp", sp.toFixed(3));
+        }
+
         for (var f = 0; f < fillTexts.length; f++) {
             var t = fillTexts[f];
             var r = t.el.getBoundingClientRect();
@@ -221,7 +236,7 @@
        9. Gentle scroll-reveal for cards and tiles.
        ------------------------------------------------------------------ */
     var revealSelector = [
-        ".public-lesson-card", ".public-about-panel", ".public-intro", ".public-meal-teaser",
+        ".public-lesson-card", ".public-about-panel", ".public-intro:not(.lh-statement)", ".public-meal-teaser",
         ".public-filters", ".public-notice", ".public-detail-card", ".lh-section-head",
         ".dashboard-card", ".dashboard-shell > ul li", ".dashboard-more",
         ".admin-management-card", ".admin-stats li", ".app-stats li",

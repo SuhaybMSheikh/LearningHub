@@ -46,24 +46,6 @@
         <a class="lh-scroll-cue" href="#intro-title" aria-label="Scroll to the introduction"><span></span></a>
     </section>
 
-    <!-- Decorative moving ribbon; it reacts to scroll direction and speed. -->
-    <div class="lh-marquee" aria-hidden="true">
-        <div class="lh-marquee-band lh-marquee-main">
-            <div class="lh-marquee-track" data-marquee="1">
-                <span>Balanced meals</span><img src="<%= ResolveUrl("~/Content/Images/MealBuilder/avocado.svg") %>" alt="" />
-                <span>Smart shopping</span><img src="<%= ResolveUrl("~/Content/Images/MealBuilder/carrots.svg") %>" alt="" />
-                <span>Weekly planning</span><img src="<%= ResolveUrl("~/Content/Images/MealBuilder/egg.svg") %>" alt="" />
-                <span>Nutrition basics</span><img src="<%= ResolveUrl("~/Content/Images/MealBuilder/blueberries.svg") %>" alt="" />
-                <span>Quick quizzes</span><img src="<%= ResolveUrl("~/Content/Images/MealBuilder/banana.svg") %>" alt="" />
-            </div>
-        </div>
-        <div class="lh-marquee-band lh-marquee-back">
-            <div class="lh-marquee-track" data-marquee="-1">
-                <span>Learn</span><b>&#10022;</b><span>Plan</span><b>&#10022;</b><span>Cook</span><b>&#10022;</b><span>Eat well</span><b>&#10022;</b><span>Repeat</span><b>&#10022;</b>
-            </div>
-        </div>
-    </div>
-
     <section class="public-intro lh-statement" aria-labelledby="intro-title">
         <p class="public-eyebrow">Food knowledge for everyday life</p>
         <h2 id="intro-title" class="lh-fill-text">Build your understanding, one lesson at a time. Small, practical steps add up to better everyday meals.</h2>
