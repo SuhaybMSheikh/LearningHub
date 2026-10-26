@@ -1,4 +1,4 @@
-/* Shared visual style for the public, account, student, and admin pages. */
+﻿/* Shared visual style for the public, account, student, and admin pages. */
 body.public-page {
     --public-background: #faf9f5;
     --public-surface: #fff;
@@ -190,3 +190,12 @@ body.public-page {
     .public-page .dashboard-grid { grid-template-columns: 1fr; }
     .app-page table th, .app-page table td, .dashboard-shell table th, .dashboard-shell table td { padding: .55rem .65rem; }
 }
+
+/* Logo doubles as the Home link; clickable welcome card opens the in-page profile. Both behave as buttons, not hyperlinks. */
+.public-page header a.brand, .public-page header a.brand:hover, .public-page header a.brand:focus { text-decoration: none !important; color: var(--lh-deeper, inherit); margin-left: 0; cursor: pointer; }
+.public-page header a.brand::before, .public-page header a.brand::after { text-decoration: none !important; }
+.public-page header a.brand:focus-visible { outline: 2px solid var(--public-accent); outline-offset: 4px; border-radius: .6rem; }
+.public-page .dashboard-heading-button { cursor: pointer; user-select: none; transition: transform .2s ease, box-shadow .2s ease; }
+.public-page .dashboard-heading-button:hover { transform: translateY(-2px); }
+.public-page .dashboard-heading-button:focus-visible { outline: 3px solid var(--public-accent); outline-offset: 3px; }
+.public-page .dashboard-shell .dashboard-grid { margin-bottom: 3rem; }

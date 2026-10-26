@@ -1,4 +1,4 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.Master.cs" Inherits="LearningHub.SiteMaster" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.Master.cs" Inherits="LearningHub.SiteMaster" %>
 <!DOCTYPE html>
 <html lang="en">
 <head runat="server">
@@ -7,7 +7,7 @@
     <title>LearningHub</title>
     <link rel="stylesheet" type="text/css" href="~/Content/Site.css?v=2" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
-    <link rel="stylesheet" type="text/css" href="~/Content/Public.css?v=3" runat="server" />
+    <link rel="stylesheet" type="text/css" href="~/Content/Public.css?v=4" runat="server" />
     <!-- UI refresh: modern fonts + 3D theme layered on top of the existing styles (presentation only). -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
@@ -18,23 +18,18 @@
     <div class="lh-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
     <form id="form1" runat="server">
         <header>
-            <div class="brand">LearningHub</div>
+            <asp:HyperLink ID="hlBrand" runat="server" CssClass="brand" NavigateUrl="~/Public/Default.aspx" ToolTip="Go to home page">LearningHub</asp:HyperLink>
 
             <!-- Owner: Member A builds/styles this bar; visibility of each link is
                  controlled in Site.Master.cs based on the logged-in role. -->
             <nav aria-label="Main navigation">
-                <asp:HyperLink ID="hlHome" runat="server" NavigateUrl="~/Public/Default.aspx">Home</asp:HyperLink>
                 <asp:HyperLink ID="hlBrowse" runat="server" NavigateUrl="~/Public/Browse.aspx">Browse Lessons</asp:HyperLink>
                 <asp:HyperLink ID="hlAbout" runat="server" NavigateUrl="~/Public/About.aspx">About</asp:HyperLink>
 
                 <asp:HyperLink ID="hlDashboard" runat="server" NavigateUrl="~/Students/Dashboard.aspx">Dashboard</asp:HyperLink>
-                <asp:HyperLink ID="hlAssessment" runat="server" NavigateUrl="~/Students/Quiz.aspx">Quizzes</asp:HyperLink>
-                <asp:HyperLink ID="hlDiscussion" runat="server" NavigateUrl="~/Students/Discussion.aspx">Discussions</asp:HyperLink>
 
                 <asp:HyperLink ID="hlAdmin" runat="server" NavigateUrl="~/Admin/Dashboard.aspx">Admin</asp:HyperLink>
 
-                <asp:HyperLink ID="hlProfile" runat="server" NavigateUrl="~/Account/Profile.aspx">My Profile</asp:HyperLink>
-                <asp:HyperLink ID="hlProgress" runat="server" NavigateUrl="~/Account/MyProgress.aspx">My Progress</asp:HyperLink>
                 <asp:HyperLink ID="hlLogin" runat="server" NavigateUrl="~/Account/Login.aspx">Login</asp:HyperLink>
                 <asp:HyperLink ID="hlRegister" runat="server" NavigateUrl="~/Account/Register.aspx">Register</asp:HyperLink>
                 <asp:HyperLink ID="hlLogout" runat="server" NavigateUrl="~/Account/Logout.aspx">Logout</asp:HyperLink>

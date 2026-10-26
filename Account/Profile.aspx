@@ -1,4 +1,4 @@
-<%@ Page Title="My Profile" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Profile.aspx.cs" Inherits="LearningHub.Account.StudentProfile" %>
+﻿<%@ Page Title="My Profile" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Profile.aspx.cs" Inherits="LearningHub.Account.StudentProfile" %>
 
 <asp:Content ID="BodyProfile" ContentPlaceHolderID="MainContent" runat="server">
     <section class="app-page">
@@ -16,6 +16,5 @@
             <asp:RequiredFieldValidator runat="server" ControlToValidate="txtEmail"
                 ValidationGroup="Profile" ErrorMessage="Enter your email." Display="Dynamic" /></p>
         <p><asp:Button ID="btnSave" runat="server" Text="Save profile" ValidationGroup="Profile" OnClick="btnSave_Click" /></p>
-        <p><asp:HyperLink runat="server" NavigateUrl="~/Account/MyProgress.aspx">View my progress</asp:HyperLink></p>
     </section>
 </asp:Content>

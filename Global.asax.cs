@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Web;
 using System.Web.UI;
 using System.Data;
@@ -22,8 +22,7 @@ namespace LearningHub
             bool admin = path.StartsWith("~/Admin/", StringComparison.OrdinalIgnoreCase);
             bool student = path.StartsWith("~/Students/", StringComparison.OrdinalIgnoreCase);
             bool account = path.Equals("~/Account/Profile.aspx", StringComparison.OrdinalIgnoreCase) ||
-                path.Equals("~/Account/MyEnrollments.aspx", StringComparison.OrdinalIgnoreCase) ||
-                path.Equals("~/Account/MyProgress.aspx", StringComparison.OrdinalIgnoreCase);
+                path.Equals("~/Account/MyEnrollments.aspx", StringComparison.OrdinalIgnoreCase);
 
             // Signed authentication cookies are required even if a session ID is known.
             if (User.Identity.IsAuthenticated)
