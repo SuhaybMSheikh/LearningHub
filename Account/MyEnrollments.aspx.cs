@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace LearningHub.Account
 {
@@ -7,7 +7,7 @@ namespace LearningHub.Account
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
-            Response.Redirect("~/Account/MyProgress.aspx#lessons");
+            Response.Redirect("~/Students/Dashboard.aspx#lessons");
         }
     }
 }

@@ -37,7 +37,7 @@
             <asp:Repeater ID="gvResources" runat="server">
                 <ItemTemplate>
                     <article class="public-lesson-card">
-                        <img class="public-lesson-image" src='<%# ResolveUrl("~/Content/Images/" + new[] { "nutrition.svg", "planning.svg", "shopping.svg" }[Container.ItemIndex % 3]) %>' alt="" width="600" height="360" loading="lazy" />
+                        <div class="lh-card-media"><img class="public-lesson-image" src='<%# ResolveUrl("~/Content/Images/" + new[] { "nutrition.svg", "planning.svg", "shopping.svg" }[Container.ItemIndex % 3]) %>' alt="" width="600" height="360" loading="lazy" /></div>
                         <div class="public-card-body">
                             <p class="public-category"><%#: Eval("CategoryName") %></p>
                             <h3><%#: Eval("Title") %></h3>

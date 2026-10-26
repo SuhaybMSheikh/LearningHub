@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace LearningHub
 {
@@ -15,13 +15,9 @@ namespace LearningHub
 
             // Logged-in-only links
             hlLogout.Visible = isLoggedIn;
-            hlProfile.Visible = isLoggedIn;
-            hlProgress.Visible = isLoggedIn;
             hlDashboard.Visible = isLoggedIn && role == "Student";
             hlDashboard.NavigateUrl = AuthHelper.DashboardUrl(Session);
-
-            hlAssessment.Visible = isLoggedIn && role == "Student";
-            hlDiscussion.Visible = isLoggedIn && role == "Student";
+            hlBrowse.Visible = !(isLoggedIn && role == "Student");
 
             // Admin-only
             hlAdmin.Visible = isLoggedIn && role == "Admin";
