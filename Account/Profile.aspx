@@ -6,6 +6,7 @@
         <h1>My Profile</h1>
         <asp:Label ID="lblMessage" runat="server" role="status" />
         <p>Role: <strong><asp:Label ID="lblRole" runat="server" /></strong><br />
+           Email status: <strong><asp:Label ID="lblEmailStatus" runat="server" /></strong><br />
            Joined: <asp:Label ID="lblJoined" runat="server" /></p>
         <p><asp:Label runat="server" AssociatedControlID="txtFullName" Text="Full name" /><br />
             <asp:TextBox ID="txtFullName" runat="server" MaxLength="100" Width="300" />

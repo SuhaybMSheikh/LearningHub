@@ -38,9 +38,10 @@ namespace LearningHub
                 try
                 {
                     // Refresh roles so revocation takes effect on the next request.
-                    DataTable users = DBHelper.ExecuteQuery("SELECT FullName, Role FROM dbo.Users WHERE UserID = @Id",
+                    DataTable users = DBHelper.ExecuteQuery("SELECT FullName, Role, IsEmailVerified FROM dbo.Users WHERE UserID = @Id",
                         new SqlParameter("@Id", SqlDbType.VarChar, 10) { Value = userId });
-                    if (users.Rows.Count != 1 || !AuthHelper.IsSupportedRole(users.Rows[0]["Role"].ToString()))
+                    if (users.Rows.Count != 1 || !AuthHelper.IsSupportedRole(users.Rows[0]["Role"].ToString()) ||
+                        !Convert.ToBoolean(users.Rows[0]["IsEmailVerified"]))
                     {
                         AuthHelper.LogOut(Session);
                         Response.Redirect("~/Account/Login.aspx");

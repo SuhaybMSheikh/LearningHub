@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Net.Mail;
 
 namespace LearningHub.Account
 {
@@ -9,7 +10,11 @@ namespace LearningHub.Account
         protected void Page_Load(object sender, EventArgs e)
         {
             if (AuthHelper.IsLoggedIn(Session)) Response.Redirect(AuthHelper.DashboardUrl(Session));
-            pnlRegistered.Visible = !IsPostBack && Request.QueryString["registered"] == "1";
+            if (!IsPostBack)
+            {
+                pnlRegistered.Visible = Request.QueryString["registered"] == "1";
+                pnlEmailVerified.Visible = Request.QueryString["emailVerified"] == "1";
+            }
         }
         protected void btnLogin_Click(object sender, EventArgs e)
         {
@@ -30,7 +35,7 @@ namespace LearningHub.Account
             try
             {
                 DataTable result = DBHelper.ExecuteQuery(
-                    "SELECT UserID, FullName, Role, PasswordHash FROM dbo.Users WHERE LOWER(Email) = @Email",
+                    "SELECT UserID, FullName, Role, PasswordHash, IsEmailVerified FROM dbo.Users WHERE LOWER(Email) = @Email",
                     new SqlParameter("@Email", SqlDbType.NVarChar, 150) { Value = email });
                 DataRow row = result.Rows.Count == 1 ? result.Rows[0] : null;
                 if (row == null || !AuthHelper.VerifyPassword(txtPassword.Text, row["PasswordHash"].ToString()) ||
@@ -43,9 +48,37 @@ namespace LearningHub.Account
                 if (!row["PasswordHash"].ToString().StartsWith("PBKDF2-SHA256$", StringComparison.Ordinal))
                     DBHelper.ExecuteNonQuery("UPDATE dbo.Users SET PasswordHash = @Hash WHERE UserID = @Id",
                         new SqlParameter("@Hash", AuthHelper.HashPassword(txtPassword.Text)), new SqlParameter("@Id", row["UserID"]));
+
+                string userId = row["UserID"].ToString();
+                if (!Convert.ToBoolean(row["IsEmailVerified"]))
+                {
+                    Session[EmailVerificationService.PendingEmailSessionKey] = email;
+                    EmailVerificationService.CreateAndSend(userId, email, row["FullName"].ToString());
+                    LoginThrottle.Clear(email);
+                    destination = "~/Account/VerifyEmail.aspx?sent=1";
+                }
+                else
+                {
+                    LoginThrottle.Clear(email);
+                    AuthHelper.LogIn(Session, userId, row["FullName"].ToString(), row["Role"].ToString());
+                    destination = AuthHelper.DashboardUrl(Session);
+                }
+            }
+            catch (VerificationRateLimitException)
+            {
                 LoginThrottle.Clear(email);
-                AuthHelper.LogIn(Session, row["UserID"].ToString(), row["FullName"].ToString(), row["Role"].ToString());
-                destination = AuthHelper.DashboardUrl(Session);
+                Session[EmailVerificationService.PendingEmailSessionKey] = email;
+                destination = "~/Account/VerifyEmail.aspx?recent=1";
+            }
+            catch (SmtpException ex)
+            {
+                System.Diagnostics.Trace.TraceError("Login verification email failure: {0}", ex);
+                ShowError("We could not send the verification email. Check the mail configuration and try again.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                System.Diagnostics.Trace.TraceError("Login verification configuration failure: {0}", ex);
+                ShowError("Email verification is not configured correctly. Please contact the administrator.");
             }
             catch (SqlException ex)
             {
@@ -54,6 +87,11 @@ namespace LearningHub.Account
             }
             if (destination != null) Response.Redirect(destination);
         }
-        private void ShowError(string message) { lblMessage.Text = message; lblMessage.Visible = true; }
+        private void ShowError(string message)
+        {
+            lblMessage.CssClass = "form-error";
+            lblMessage.Text = message;
+            lblMessage.Visible = true;
+        }
     }
 }

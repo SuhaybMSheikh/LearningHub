@@ -1,7 +1,8 @@
 # Run using PowerShell 7 while IIS Express is serving the site.
 # Uses the two local development accounts from Database/SeedTestAccounts.sql.
 param([string]$BaseUrl = 'http://localhost:5088', [switch]$ExistingAccountsOnly,
-    [string]$DatabaseConnectionString = 'Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True')
+    [string]$DatabaseConnectionString = 'Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True',
+    [string]$EmailPickupDirectory = $env:LEARNINGHUB_EMAIL_PICKUP_DIRECTORY)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $script:checks = 0
@@ -32,7 +33,7 @@ function Post-Form($client, $path, $values) {
 function Check($condition, $message) {
     if (-not $condition) { throw "FAIL: $message" }
     $script:checks++
-    Write-Output "PASS: $message"
+    Write-Host "PASS: $message"
 }
 function Login($client, $email, $password) {
     return Post-Form $client '/Account/Login.aspx' @{
@@ -55,6 +56,59 @@ function Register($client, $name, $email, $password, $confirm) {
 function Goes-To($response, $path) {
     return [int]$response.StatusCode -eq 302 -and $response.Headers.Location.OriginalString -eq $path
 }
+function Clear-Pickup {
+    if ([string]::IsNullOrWhiteSpace($EmailPickupDirectory)) {
+        throw 'Set LEARNINGHUB_EMAIL_PICKUP_DIRECTORY and start IIS Express with PickupDirectory email delivery.'
+    }
+    $null = New-Item -ItemType Directory -Force -Path $EmailPickupDirectory
+    Get-ChildItem -LiteralPath $EmailPickupDirectory -Filter '*.eml' -File -ErrorAction SilentlyContinue |
+        Remove-Item -Force
+}
+function Get-VerificationCode {
+    for ($attempt = 0; $attempt -lt 50; $attempt++) {
+        $mail = Get-ChildItem -LiteralPath $EmailPickupDirectory -Filter '*.eml' -File -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+        if ($mail) {
+            try {
+                $raw = Get-Content -LiteralPath $mail.FullName -Raw
+                $raw = [regex]::Replace($raw, "`r?`n[ `t]+", '')
+                $match = [regex]::Match($raw, 'X-LearningHub-Verification-Code:\s*([0-9]{6})', 'IgnoreCase')
+                if ($match.Success) {
+                    return $match.Groups[1].Value
+                }
+            }
+            catch { }
+        }
+        Start-Sleep -Milliseconds 100
+    }
+    throw 'A verification email was not written to the pickup directory.'
+}
+function Verify-EmailCode($client, $email, $code) {
+    return Post-Form $client '/Account/VerifyEmail.aspx' @{
+        'ctl00$MainContent$txtEmail' = $email
+        'ctl00$MainContent$txtCode' = $code
+        'ctl00$MainContent$btnVerify' = 'Verify email'
+    }
+}
+function Complete-Login($client, $email, $password, $expectedDestination) {
+    $response = Login $client $email $password
+    Check (Goes-To $response $expectedDestination) "Verified account signs in directly for $email"
+    return $response
+}
+function Clear-TestVerificationCodes {
+    $connection = [System.Data.SqlClient.SqlConnection]::new($DatabaseConnectionString)
+    try {
+        $connection.Open()
+        $command = $connection.CreateCommand()
+        $command.CommandText = @'
+DELETE c FROM dbo.EmailVerificationCodes c
+JOIN dbo.Users u ON u.UserID=c.UserID
+WHERE LOWER(u.Email) IN (N'admin.test@learninghub.local',N'student.test@learninghub.local');
+'@
+        $null = $command.ExecuteNonQuery()
+    }
+    finally { $connection.Dispose() }
+}
 
 $adminPaths = @('/Admin/Dashboard.aspx', '/Admin/ManageUsers.aspx', '/Admin/ManageResources.aspx',
     '/Admin/ManageDiscussions.aspx', '/Admin/ManageFood.aspx', '/Admin/AddQuiz.aspx', '/Admin/AddIngredient.aspx', '/Admin/DiscussionDetail.aspx')
@@ -69,6 +123,7 @@ $registration = New-Client
 $email = 'auth-check-' + [guid]::NewGuid().ToString('N') + '@learninghub.local'
 $created = $false
 try {
+    Clear-TestVerificationCodes
     foreach ($path in ($adminPaths + $studentPaths + $legacyStudentPaths + @('/Account/Profile.aspx', '/Account/MyEnrollments.aspx', '/Account/MyProgress.aspx'))) {
         Check (Goes-To (Get-Page $guest $path) '/Account/Login.aspx') "Guests cannot access $path"
     }
@@ -76,8 +131,7 @@ try {
     Check ((Read-Body $r) -match 'Enter your email address' -and [int]$r.StatusCode -eq 200) 'Empty login rejected on server'
     $r = Login $guest 'student.test@learninghub.local' 'WrongPassword!2026'
     Check ((Read-Body $r) -match 'The email or password is incorrect') 'Wrong password rejected'
-    $r = Login $admin 'ADMIN.TEST@LEARNINGHUB.LOCAL' 'AdminTest!2026'
-    Check (Goes-To $r '/Admin/Dashboard.aspx') 'Admin login redirects to admin dashboard; email is case insensitive'
+    $r = Complete-Login $admin 'ADMIN.TEST@LEARNINGHUB.LOCAL' 'AdminTest!2026' '/Admin/Dashboard.aspx'
     $r = Get-Page $admin '/Admin/Dashboard.aspx'
     Check ((Read-Body $r) -match 'Welcome, Test Administrator' -and [int]$r.StatusCode -eq 200) 'Admin dashboard displays authenticated name'
     Check (Goes-To (Get-Page $admin '/Account/Login.aspx') '/Admin/Dashboard.aspx') 'Already signed-in admin is routed correctly'
@@ -85,8 +139,7 @@ try {
     foreach ($path in $adminPaths) {
         Check ([int](Get-Page $admin $path).StatusCode -eq 200) "Admin can access $path"
     }
-    $r = Login $student 'student.test@learninghub.local' 'StudentTest!2026'
-    Check (Goes-To $r '/Students/Dashboard.aspx') 'Student login redirects to student dashboard'
+    $r = Complete-Login $student 'student.test@learninghub.local' 'StudentTest!2026' '/Students/Dashboard.aspx'
     $r = Get-Page $student '/Students/Dashboard.aspx'
     $html = Read-Body $r
     Check ($html -match 'Welcome, Test Student' -and $html -notmatch 'id="hlAdmin"') 'Student dashboard and navigation reflect student role'
@@ -124,11 +177,29 @@ try {
     Check ([int]$r.StatusCode -eq 200) 'Whitespace-only name rejected'
     $r = Register $registration ('N' * 101) $email 'ValidPassword!2026' 'ValidPassword!2026'
     Check ([int]$r.StatusCode -eq 200) 'Overlong name rejected'
+    Clear-Pickup
     $r = Register $registration 'Authentication Check' $email 'ValidPassword!2026' 'ValidPassword!2026'
-    $created = Goes-To $r '/Account/Login.aspx?registered=1'
-    Check $created 'Valid registration succeeds with a sign-in confirmation'
+    $created = Goes-To $r '/Account/VerifyEmail.aspx?sent=1'
+    Check $created 'Valid registration creates an unverified student and opens code verification'
+    $verificationCode = Get-VerificationCode
+    Check ($verificationCode -match '^[0-9]{6}$') 'Registration email contains a six-digit verification code'
     $r = Login $registration $email 'ValidPassword!2026'
-    Check (Goes-To $r '/Students/Dashboard.aspx') 'New account logs in as student despite submitted Admin role'
+    Check (Goes-To $r '/Account/VerifyEmail.aspx?recent=1') 'Unverified student is sent to code verification instead of signing in'
+    Check (Goes-To (Get-Page $registration '/Students/Dashboard.aspx') '/Account/Login.aspx') 'Unverified student cannot access protected pages'
+    $wrongCode = if ($verificationCode -eq '999999') { '888888' } else { '999999' }
+    $r = Verify-EmailCode $registration $email $wrongCode
+    Check ([int]$r.StatusCode -eq 200 -and (Read-Body $r) -match 'verification code is incorrect') 'Incorrect verification code is rejected'
+    $r = Verify-EmailCode $registration $email $verificationCode
+    Check (Goes-To $r '/Account/Login.aspx?emailVerified=1') 'Correct verification code verifies the account and returns to login'
+    Check (Goes-To (Get-Page $registration '/Students/Dashboard.aspx') '/Account/Login.aspx') 'Email verification does not create an authenticated session'
+    $r = Verify-EmailCode $registration $email $verificationCode
+    $reuseBody = Read-Body $r
+    Check ([int]$r.StatusCode -eq 200 -and $reuseBody -match 'verification code') 'A verification code cannot be reused'
+    $r = Login $registration $email 'ValidPassword!2026'
+    Check (Goes-To $r '/Students/Dashboard.aspx') 'Verified student signs in with email and password despite submitted Admin role'
+    $null = Get-Page $registration '/Account/Logout.aspx'
+    $r = Login $registration $email 'ValidPassword!2026'
+    Check (Goes-To $r '/Students/Dashboard.aspx') 'Later sign-ins require only email and password'
     for ($attempt = 0; $attempt -lt 6; $attempt++) {
         $r = Login $guest $email 'WrongPassword!2026'
     }
@@ -137,6 +208,7 @@ try {
 }
 finally {
     $guest.Dispose(); $admin.Dispose(); $student.Dispose(); $registration.Dispose()
+    try { Clear-TestVerificationCodes } catch { Write-Warning "Could not remove test verification codes: $($_.Exception.Message)" }
     if ($created) {
         # Delete only the uniquely named disposable account created by this run.
         $connection = [System.Data.SqlClient.SqlConnection]::new($DatabaseConnectionString)

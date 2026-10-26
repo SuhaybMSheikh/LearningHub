@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Net.Mail;
 
 namespace LearningHub.Account
 {
@@ -22,7 +23,7 @@ namespace LearningHub.Account
                 ShowError("Check your name, email and password requirements, then confirm that both passwords match.");
                 return;
             }
-            bool created = false;
+            string userId = null;
             try
             {
                 if (Convert.ToInt32(DBHelper.ExecuteScalar("SELECT COUNT(*) FROM dbo.Users WHERE LOWER(Email) = @Email",
@@ -32,12 +33,13 @@ namespace LearningHub.Account
                     return;
                 }
                 // Only student accounts can be created by public registration.
-                DBHelper.ExecuteNonQuery(
-                    "INSERT INTO dbo.Users (FullName, Email, PasswordHash, Role) VALUES (@Name, @Email, @Hash, 'Student')",
+                object created = DBHelper.ExecuteScalar(
+                    @"INSERT INTO dbo.Users (FullName, Email, PasswordHash, Role, IsEmailVerified)
+                      OUTPUT INSERTED.UserID VALUES (@Name, @Email, @Hash, 'Student', 0)",
                     new SqlParameter("@Name", SqlDbType.NVarChar, 100) { Value = fullName },
                     new SqlParameter("@Email", SqlDbType.NVarChar, 150) { Value = email },
                     new SqlParameter("@Hash", SqlDbType.NVarChar, 256) { Value = AuthHelper.HashPassword(txtPassword.Text) });
-                created = true;
+                userId = Convert.ToString(created);
             }
             catch (SqlException ex)
             {
@@ -46,7 +48,33 @@ namespace LearningHub.Account
                     ? "An account with that email already exists. Please sign in instead."
                     : "We cannot create your account right now. Please try again shortly.");
             }
-            if (created) Response.Redirect("~/Account/Login.aspx?registered=1");
+            if (string.IsNullOrEmpty(userId)) return;
+            try
+            {
+                EmailVerificationService.CreateAndSend(userId, email, fullName);
+                Session[EmailVerificationService.PendingEmailSessionKey] = email;
+                Response.Redirect("~/Account/VerifyEmail.aspx?sent=1");
+            }
+            catch (VerificationRateLimitException)
+            {
+                Session[EmailVerificationService.PendingEmailSessionKey] = email;
+                Response.Redirect("~/Account/VerifyEmail.aspx?recent=1");
+            }
+            catch (SmtpException ex)
+            {
+                System.Diagnostics.Trace.TraceError("Registration verification email failure: {0}", ex);
+                ShowError("Your account was created, but we could not send the verification code. Sign in to try again.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                System.Diagnostics.Trace.TraceError("Registration verification configuration failure: {0}", ex);
+                ShowError("Your account was created, but email verification is not configured. Contact the administrator.");
+            }
+            catch (SqlException ex)
+            {
+                System.Diagnostics.Trace.TraceError("Registration verification database failure: {0}", ex);
+                ShowError("Your account was created, but the verification request could not be saved. Sign in to try again.");
+            }
         }
         private void ShowError(string message) { lblMessage.Text = message; lblMessage.Visible = true; }
     }

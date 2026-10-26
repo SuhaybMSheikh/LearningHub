@@ -17,7 +17,9 @@ namespace LearningHub.Admin
         private void BindUsers()
         {
             gvUsers.DataSource = DBHelper.ExecuteQuery(
-                "SELECT UserID, FullName, Email, Role, DateRegistered FROM Users ORDER BY TRY_CONVERT(INT, UserID)");
+                @"SELECT UserID, FullName, Email, Role, DateRegistered,
+                    CASE WHEN IsEmailVerified=1 THEN N'Verified' ELSE N'Pending' END AS EmailStatus
+                  FROM Users ORDER BY TRY_CONVERT(INT, UserID)");
             gvUsers.DataBind();
         }
 

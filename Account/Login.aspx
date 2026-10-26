@@ -16,6 +16,7 @@
             <h2 id="login-title">Sign in to LearningHub</h2>
             <p class="auth-intro">Sign in to keep learning at your own pace.</p>
             <asp:Panel ID="pnlRegistered" runat="server" Visible="false" CssClass="form-success" role="status">Your student account is ready. Sign in to get started.</asp:Panel>
+            <asp:Panel ID="pnlEmailVerified" runat="server" Visible="false" CssClass="form-success" role="status">Your email is verified. You can now sign in with your email and password.</asp:Panel>
             <asp:Label ID="lblMessage" runat="server" Visible="false" CssClass="form-error" role="alert" />
             <asp:ValidationSummary ID="vsLogin" runat="server" ValidationGroup="Login" CssClass="validation-summary" HeaderText="Please check the following:" role="alert" />
             <asp:Panel ID="pnlLogin" runat="server" DefaultButton="btnLogin">

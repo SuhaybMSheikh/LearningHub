@@ -23,6 +23,7 @@
                 <asp:BoundField DataField="UserID" HeaderText="ID" HtmlEncode="true" />
                 <asp:BoundField DataField="FullName" HeaderText="Name" HtmlEncode="true" />
                 <asp:BoundField DataField="Email" HeaderText="Email" HtmlEncode="true" />
+                <asp:BoundField DataField="EmailStatus" HeaderText="Email status" HtmlEncode="true" />
                 <asp:BoundField DataField="Role" HeaderText="Role" HtmlEncode="true" />
                 <asp:BoundField DataField="DateRegistered" HeaderText="Joined" DataFormatString="{0:yyyy-MM-dd}" HtmlEncode="false" />
                 <asp:CommandField ShowSelectButton="true" SelectText="Change role"

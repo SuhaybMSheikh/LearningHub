@@ -1,12 +1,14 @@
-param([string]$BaseUrl='http://localhost:62441')
+param([string]$BaseUrl='http://localhost:62441',
+    [string]$EmailPickupDirectory = $env:LEARNINGHUB_EMAIL_PICKUP_DIRECTORY,
+    [string]$DatabaseConnectionString = 'Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True')
 $ErrorActionPreference='Stop'
 $source=Get-Content "$PSScriptRoot/Test-LessonSections.ps1" -Raw
 $start=$source.IndexOf('$ErrorActionPreference');$end=$source.IndexOf("`ntry {")
 Invoke-Expression ($source.Substring($start,$end-$start).Replace('$PSScriptRoot',$PSScriptRoot))
 $quizId=0;$replacement=0
 try {
-    Check (Goes-To (Login $admin 'admin.test@learninghub.local' 'AdminTest!2026') '/Admin/Dashboard.aspx') 'Admin login'
-    Check (Goes-To (Login $student 'student.test@learninghub.local' 'StudentTest!2026') '/Students/Dashboard.aspx') 'Student login'
+    $null = Complete-Login $admin 'admin.test@learninghub.local' 'AdminTest!2026' '/Admin/Dashboard.aspx'
+    $null = Complete-Login $student 'student.test@learninghub.local' 'StudentTest!2026' '/Students/Dashboard.aspx'
     Check ([int](Get-Page $student '/Admin/AddQuiz.aspx').StatusCode -eq 302) 'Student cannot author quizzes'
     Check ([int](Get-Page $guest '/Admin/AddQuiz.aspx').StatusCode -eq 302) 'Guest cannot author quizzes'
     $title='Quiz workflow '+[Guid]::NewGuid().ToString('N')

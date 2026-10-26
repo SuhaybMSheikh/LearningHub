@@ -15,13 +15,14 @@ namespace LearningHub.Account
         private void LoadProfile()
         {
             DataTable users = DBHelper.ExecuteQuery(
-                "SELECT FullName, Email, Role, DateRegistered FROM Users WHERE UserID = @Id",
+                "SELECT FullName, Email, Role, DateRegistered, IsEmailVerified FROM Users WHERE UserID = @Id",
                 new SqlParameter("@Id", SqlDbType.VarChar, 10) { Value = AuthHelper.GetCurrentUserId(Session) });
             if (users.Rows.Count != 1) return;
             DataRow user = users.Rows[0];
             txtFullName.Text = Convert.ToString(user["FullName"]);
             txtEmail.Text = Convert.ToString(user["Email"]);
             lblRole.Text = Convert.ToString(user["Role"]);
+            lblEmailStatus.Text = Convert.ToBoolean(user["IsEmailVerified"]) ? "Verified" : "Pending verification";
             lblJoined.Text = Convert.ToDateTime(user["DateRegistered"]).ToString("yyyy-MM-dd");
         }
 
@@ -49,19 +50,20 @@ namespace LearningHub.Account
             try
             {
                 DBHelper.ExecuteNonQuery(
-                    "UPDATE Users SET FullName = @Name, Email = @Email WHERE UserID = @Id",
+                    "UPDATE Users SET FullName=@Name, Email=@Email WHERE UserID=@Id",
                     new SqlParameter("@Name", SqlDbType.NVarChar, 100) { Value = name },
                     new SqlParameter("@Email", SqlDbType.NVarChar, 150) { Value = email },
                     new SqlParameter("@Id", SqlDbType.VarChar, 10) { Value = userId });
                 Session["FullName"] = name;
-                lblMessage.Text = "Profile saved.";
             }
             catch (SqlException ex)
             {
                 System.Diagnostics.Trace.TraceError("Profile update failed: {0}", ex);
                 lblMessage.Text = ex.Number == 2601 || ex.Number == 2627
                     ? "That email is already used by another account." : "Could not save your profile.";
+                return;
             }
+            lblMessage.Text = "Profile saved.";
         }
     }
 }

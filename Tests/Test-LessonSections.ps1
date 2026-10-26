@@ -1,4 +1,6 @@
-param([string]$BaseUrl = 'http://localhost:5088')
+param([string]$BaseUrl = 'http://localhost:5088',
+    [string]$EmailPickupDirectory = $env:LEARNINGHUB_EMAIL_PICKUP_DIRECTORY,
+    [string]$DatabaseConnectionString = 'Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $helpers = (Get-Content "$PSScriptRoot/Test-Authentication.ps1" -Raw).Split('$adminPaths =')[0]
@@ -9,7 +11,7 @@ $student = New-Client
 $guest = New-Client
 $id = 0
 $newCategory = 'Category workflow test ' + [Guid]::NewGuid().ToString('N')
-$connection = [System.Data.SqlClient.SqlConnection]::new('Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True')
+$connection = [System.Data.SqlClient.SqlConnection]::new($DatabaseConnectionString)
 $connection.Open()
 function Query($sql) {
     $command = $connection.CreateCommand(); $command.CommandText = $sql
@@ -34,8 +36,8 @@ function Save-Lesson($path, $values, [bool]$image = $false, [string]$uploadField
     return $admin.PostAsync($BaseUrl + $path, $form).GetAwaiter().GetResult()
 }
 try {
-    Check (Goes-To (Login $admin 'admin.test@learninghub.local' 'AdminTest!2026') '/Admin/Dashboard.aspx') 'Admin sign in'
-    Check (Goes-To (Login $student 'student.test@learninghub.local' 'StudentTest!2026') '/Students/Dashboard.aspx') 'Student sign in'
+    $null = Complete-Login $admin 'admin.test@learninghub.local' 'AdminTest!2026' '/Admin/Dashboard.aspx'
+    $null = Complete-Login $student 'student.test@learninghub.local' 'StudentTest!2026' '/Students/Dashboard.aspx'
     Check ([int](Get-Page $guest '/Admin/AddLesson.aspx').StatusCode -eq 302) 'Guest cannot open editor'
     Check ([int](Get-Page $student '/Admin/AddLesson.aspx').StatusCode -eq 302) 'Student cannot open editor'
     $title = 'Lesson workflow test ' + [Guid]::NewGuid().ToString('N')

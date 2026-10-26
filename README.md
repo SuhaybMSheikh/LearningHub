@@ -11,12 +11,13 @@ Open `LearningHub.slnx` from the repository root in Visual Studio. The website p
 1. In **SQL Server Management Studio** (or Visual Studio's SQL Server Object Explorer), connect to your LocalDB/SQL Server instance.
 2. Create a database named `WAPP_G4`.
 3. Run `Database/CreateDatabase.sql` against it once. If the tables already exist, do not rerun this schema script.
-4. On an existing database, run `Database/AddPhase1MealTables.sql` after any UserID migration to add the four Phase 1 food and meal tables. It is safe to rerun. Fresh databases already get these tables from `CreateDatabase.sql`.
-5. Update the connection string in `Web.config` to point to your instance.
-6. For local testing, run `Database/SeedTestAccounts.sql`. It inserts the accounts below without overwriting any existing accounts.
-7. Run `Database/SeedPhase3Lessons.sql` after an Admin account exists to add four lesson categories and nine sample lessons. Re-running it preserves existing lesson edits.
-8. Run Database/SeedPhase4Quizzes.sql after the lesson seed to add one quiz with three true/false questions for each sample lesson. Re-running it keeps existing edits and saved results.
-9. Run Database/SeedPhase5Foods.sql to add seven food categories and 40 sample foods. It is safe to rerun; existing food edits are preserved.
+4. If an older database still uses integer user IDs, complete `Database/MigrateUserIds.sql` before the feature migrations below.
+5. Run these safe, repeatable feature migrations in order: `Database/AddPhase1MealTables.sql`, `Database/AddQuizQuestionTypes.sql`, `Database/AddLessonSections.sql`, `Database/AddLessonMediaFiles.sql`, `Database/AddLessonBlocks.sql`, and `Database/AddEmailVerificationCodes.sql`.
+6. Update the connection string in `Web.config` to point to your instance.
+7. For local testing, run `Database/SeedTestAccounts.sql`. It inserts the accounts below without overwriting any existing accounts.
+8. Run `Database/SeedPhase3Lessons.sql` after an Admin account exists to add four lesson categories and nine sample lessons. Re-running it preserves existing lesson edits.
+9. Run `Database/SeedPhase4Quizzes.sql` after the lesson seed to add one quiz with three true/false questions for each sample lesson. Re-running it keeps existing edits and saved results.
+10. Run `Database/SeedPhase5Foods.sql` to add seven food categories and 40 sample foods. It is safe to rerun; existing food edits are preserved.
 
 | Role | Email | Password | Destination |
 |---|---|---|---|
@@ -64,11 +65,31 @@ Do not rerun `CreateDatabase.sql` on an existing database.
 - Passwords require 10–128 characters, uppercase and lowercase letters, a number and a symbol.
 - Required fields, password confirmation and length limits are enforced on the server as well as in the browser.
 - Passwords use PBKDF2-SHA256 with a random salt and 600,000 iterations. Existing SHA-256 hashes upgrade on successful login.
+- New registrations must verify their email address before signing in. After verification, every sign-in requires only the account email and password.
+- Verification codes expire after 10 minutes, are single-use, and are locked after five incorrect attempts. SQL Server stores a salted PBKDF2 hash rather than the six-digit code.
 - Signed Forms Authentication cookies establish identity. Roles are refreshed from the database on every page request.
 - All Admin and Students pages, plus Profile, My Progress and My Enrollments, are protected centrally in `Global.asax.cs`.
 - Five failed sign-ins for the same IP/email trigger a short backoff (in-memory, cleared on application restart).
 - Logout clears authentication and session data. Protected responses use no-store caching.
-- Before public deployment, use HTTPS and set `requireSSL="true"` on both `forms` and `httpCookies`; remove the local test accounts. Debug compilation is disabled and remote visitors do not see detailed errors.
+- Before public deployment, disable debug compilation, use HTTPS, set `requireSSL="true"` on both `forms` and `httpCookies`, and remove the local test accounts. Remote visitors do not see detailed errors.
+
+### Gmail SMTP for localhost
+
+The application sends through `smtp.gmail.com` on port 587 with TLS. Do not put a Gmail password in `Web.config`. Enable two-step verification on the sender account, create a Google App Password, and set these user environment variables:
+
+```powershell
+[Environment]::SetEnvironmentVariable('LEARNINGHUB_SMTP_USERNAME', 'your-address@gmail.com', 'User')
+[Environment]::SetEnvironmentVariable('LEARNINGHUB_SMTP_APP_PASSWORD', 'your-16-character-app-password', 'User')
+```
+
+Restart Visual Studio or IIS Express after setting them. Each developer who sends real email must configure these variables on their own Windows account; the credentials are intentionally not stored in Git. The recipient can read the code on any device and enter it into the localhost site where registration is running, so there is no localhost link to open. Google documents the current App Password requirements at <https://support.google.com/accounts/answer/185833>.
+
+For automated tests, use a pickup folder instead of Gmail. Set these variables in the terminal before starting IIS Express:
+
+```powershell
+$env:LEARNINGHUB_EMAIL_DELIVERY_METHOD = 'PickupDirectory'
+$env:LEARNINGHUB_EMAIL_PICKUP_DIRECTORY = Join-Path $PWD 'tmp\mail'
+```
 
 For this folder-based ASP.NET Web Site, start IIS Express:
 
@@ -77,7 +98,7 @@ For this folder-based ASP.NET Web Site, start IIS Express:
 ```
 
 Then visit `http://localhost:5088/Account/Login.aspx`. In a second PowerShell 7
-terminal, run `./Tests/Test-Authentication.ps1`. The tests use LocalDB and the two
+terminal with the same pickup-directory variable, run `./Tests/Test-Authentication.ps1`. The tests use LocalDB and the two
 seed accounts, and create then remove one uniquely named temporary student account.
 Add `-ExistingAccountsOnly` to check logins and authorization without creating
 accounts or consuming ID numbers.
@@ -97,7 +118,7 @@ accounts or consuming ID numbers.
 
 ## 4. Current features
 
-- Account registration, login, logout and role-based page protection work.
+- Account registration, one-time email verification, password login, logout and role-based page protection work.
 - Public Browse searches and filters lessons by category. Guests can read a preview; signed-in students can open the full lesson.
 - Admin Manage Resources adds, edits, lists and deletes lesson categories and lessons. The add/edit handlers validate input on the server.
 - The Student dashboard links to the lesson viewer, which reads full content from `LearningResources`.

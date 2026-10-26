@@ -1,4 +1,6 @@
-param([string]$BaseUrl='http://localhost:62441')
+param([string]$BaseUrl='http://localhost:62441',
+    [string]$EmailPickupDirectory = $env:LEARNINGHUB_EMAIL_PICKUP_DIRECTORY,
+    [string]$DatabaseConnectionString = 'Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True')
 $ErrorActionPreference='Stop'
 $source=Get-Content "$PSScriptRoot/Test-LessonSections.ps1" -Raw
 $start=$source.IndexOf('$ErrorActionPreference');$end=$source.IndexOf("`ntry {")
@@ -11,8 +13,8 @@ function Delete-Grid($path,$grid) {
     return Post-Form $admin $path @{'__EVENTTARGET'=$match.Groups[1].Value;'__EVENTARGUMENT'=$match.Groups[2].Value}
 }
 try {
-    Check (Goes-To (Login $admin 'admin.test@learninghub.local' 'AdminTest!2026') '/Admin/Dashboard.aspx') 'Admin login'
-    Check (Goes-To (Login $student 'student.test@learninghub.local' 'StudentTest!2026') '/Students/Dashboard.aspx') 'Student login'
+    $null = Complete-Login $admin 'admin.test@learninghub.local' 'AdminTest!2026' '/Admin/Dashboard.aspx'
+    $null = Complete-Login $student 'student.test@learninghub.local' 'StudentTest!2026' '/Students/Dashboard.aspx'
     foreach($path in @('/Admin/AddIngredient.aspx','/Admin/DiscussionDetail.aspx')) {
         Check ([int](Get-Page $student $path).StatusCode -eq 302) "Student cannot access $path"
         Check ([int](Get-Page $guest $path).StatusCode -eq 302) "Guest cannot access $path"
