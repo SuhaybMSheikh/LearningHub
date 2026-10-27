@@ -68,7 +68,7 @@ Do not rerun `CreateDatabase.sql` on an existing database.
 - New registrations must verify their email address before signing in. After verification, every sign-in requires only the account email and password.
 - Verification codes expire after 10 minutes, are single-use, and are locked after five incorrect attempts. SQL Server stores a salted PBKDF2 hash rather than the six-digit code.
 - Signed Forms Authentication cookies establish identity. Roles are refreshed from the database on every page request.
-- All Admin and Students pages, plus Profile, My Progress and My Enrollments, are protected centrally in `Global.asax.cs`.
+- All Admin and Students pages, plus Profile and My Enrollments, are protected centrally in `Global.asax.cs`.
 - Five failed sign-ins for the same IP/email trigger a short backoff (in-memory, cleared on application restart).
 - Logout clears authentication and session data. Protected responses use no-store caching.
 - Before public deployment, disable debug compilation, use HTTPS, set `requireSSL="true"` on both `forms` and `httpCookies`, and remove the local test accounts. Remote visitors do not see detailed errors.
@@ -83,6 +83,8 @@ The application sends through `smtp.gmail.com` on port 587 with TLS. Do not put 
 ```
 
 Restart Visual Studio or IIS Express after setting them. Each developer who sends real email must configure these variables on their own Windows account; the credentials are intentionally not stored in Git. The recipient can read the code on any device and enter it into the localhost site where registration is running, so there is no localhost link to open. Google documents the current App Password requirements at <https://support.google.com/accounts/answer/185833>.
+
+When Gmail credentials are missing, a localhost request running with ASP.NET debug mode uses the local demo code configured by `EmailVerification:LocalDemoCode`. The verification page identifies local demo mode and displays `999999`. This is not a universal bypass: the application hashes it as the active code for that account, and the normal 10-minute expiry, five-attempt limit, and single-use rules still apply. The fallback is disabled for remote requests and when debug mode is off. Set `EmailVerification:AllowLocalDemoFallback` to `false` before deployment.
 
 For automated tests, use a pickup folder instead of Gmail. Set these variables in the terminal before starting IIS Express:
 

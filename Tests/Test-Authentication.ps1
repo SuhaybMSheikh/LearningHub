@@ -2,7 +2,8 @@
 # Uses the two local development accounts from Database/SeedTestAccounts.sql.
 param([string]$BaseUrl = 'http://localhost:5088', [switch]$ExistingAccountsOnly,
     [string]$DatabaseConnectionString = 'Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WAPP_G4;Integrated Security=True',
-    [string]$EmailPickupDirectory = $env:LEARNINGHUB_EMAIL_PICKUP_DIRECTORY)
+    [string]$EmailPickupDirectory = $env:LEARNINGHUB_EMAIL_PICKUP_DIRECTORY,
+    [string]$ExpectedLocalDemoCode = '')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $script:checks = 0
@@ -124,11 +125,15 @@ $email = 'auth-check-' + [guid]::NewGuid().ToString('N') + '@learninghub.local'
 $created = $false
 try {
     Clear-TestVerificationCodes
-    foreach ($path in ($adminPaths + $studentPaths + $legacyStudentPaths + @('/Account/Profile.aspx', '/Account/MyEnrollments.aspx', '/Account/MyProgress.aspx'))) {
+    foreach ($path in ($adminPaths + $studentPaths + $legacyStudentPaths + @('/Account/Profile.aspx', '/Account/MyEnrollments.aspx'))) {
         Check (Goes-To (Get-Page $guest $path) '/Account/Login.aspx') "Guests cannot access $path"
     }
     $r = Login $guest '' ''
     Check ((Read-Body $r) -match 'Enter your email address' -and [int]$r.StatusCode -eq 200) 'Empty login rejected on server'
+    $r = Login $guest (('a' * 150) + '@example.com') 'ValidPassword!2026'
+    Check ((Read-Body $r) -match 'Enter a valid email') 'Overlong login email rejected on server'
+    $r = Login $guest 'student.test@learninghub.local' ('P' * 129)
+    Check ((Read-Body $r) -match 'no more than 128 characters') 'Overlong login password rejected on server'
     $r = Login $guest 'student.test@learninghub.local' 'WrongPassword!2026'
     Check ((Read-Body $r) -match 'The email or password is incorrect') 'Wrong password rejected'
     $r = Complete-Login $admin 'ADMIN.TEST@LEARNINGHUB.LOCAL' 'AdminTest!2026' '/Admin/Dashboard.aspx'
@@ -173,14 +178,28 @@ try {
     Check ((Read-Body $r) -match 'account with that email already exists') 'Duplicate email rejected case insensitively'
     $r = Register $registration '   ' $email 'ValidPassword!2026' 'ValidPassword!2026'
     Check ([int]$r.StatusCode -eq 200) 'Whitespace-only name rejected'
+    $r = Register $registration '1234 !!!' $email 'ValidPassword!2026' 'ValidPassword!2026'
+    Check ((Read-Body $r) -match 'at least one letter') 'Name without letters rejected on server'
     $r = Register $registration ('N' * 101) $email 'ValidPassword!2026' 'ValidPassword!2026'
     Check ([int]$r.StatusCode -eq 200) 'Overlong name rejected'
-    Clear-Pickup
+    if ([string]::IsNullOrWhiteSpace($ExpectedLocalDemoCode)) { Clear-Pickup }
     $r = Register $registration 'Authentication Check' $email 'ValidPassword!2026' 'ValidPassword!2026'
-    $created = Goes-To $r '/Account/VerifyEmail.aspx?sent=1'
+    $created = if ([string]::IsNullOrWhiteSpace($ExpectedLocalDemoCode)) {
+        Goes-To $r '/Account/VerifyEmail.aspx?sent=1'
+    } else {
+        Goes-To $r '/Account/VerifyEmail.aspx?demo=1'
+    }
     Check $created 'Valid registration creates an unverified student and opens code verification'
-    $verificationCode = Get-VerificationCode
-    Check ($verificationCode -match '^[0-9]{6}$') 'Registration email contains a six-digit verification code'
+    if ([string]::IsNullOrWhiteSpace($ExpectedLocalDemoCode)) {
+        $verificationCode = Get-VerificationCode
+        Check ($verificationCode -match '^[0-9]{6}$') 'Registration email contains a six-digit verification code'
+    }
+    else {
+        $verificationCode = $ExpectedLocalDemoCode
+        $demoBody = Read-Body (Get-Page $registration '/Account/VerifyEmail.aspx?demo=1')
+        Check ($verificationCode -match '^[0-9]{6}$' -and $demoBody -match 'Local demo mode is active' -and
+            $demoBody -match [regex]::Escape($verificationCode)) 'Local debug fallback displays its account verification code'
+    }
     $r = Login $registration $email 'ValidPassword!2026'
     Check (Goes-To $r '/Account/VerifyEmail.aspx?recent=1') 'Unverified student is sent to code verification instead of signing in'
     Check (Goes-To (Get-Page $registration '/Students/Dashboard.aspx') '/Account/Login.aspx') 'Unverified student cannot access protected pages'

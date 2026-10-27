@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Web;
 
 namespace LearningHub
 {
@@ -22,15 +23,46 @@ namespace LearningHub
             : base("A verification code was sent recently. Wait a minute before requesting another one.") { }
     }
 
+    public sealed class EmailVerificationDeliveryResult
+    {
+        public bool IsLocalDemo { get; private set; }
+        public string LocalDemoCode { get; private set; }
+
+        private EmailVerificationDeliveryResult(bool isLocalDemo, string localDemoCode)
+        {
+            IsLocalDemo = isLocalDemo;
+            LocalDemoCode = localDemoCode;
+        }
+
+        public static EmailVerificationDeliveryResult EmailSent()
+        {
+            return new EmailVerificationDeliveryResult(false, null);
+        }
+
+        public static EmailVerificationDeliveryResult LocalDemo(string code)
+        {
+            return new EmailVerificationDeliveryResult(true, code);
+        }
+
+        public static EmailVerificationDeliveryResult NotApplicable()
+        {
+            return new EmailVerificationDeliveryResult(false, null);
+        }
+    }
+
     public static class EmailVerificationService
     {
         public const string PendingEmailSessionKey = "PendingEmailVerificationEmail";
+        public const string PendingLocalDemoCodeSessionKey = "PendingEmailVerificationLocalDemoCode";
 
-        public static void CreateAndSend(string userId, string email, string fullName)
+        public static EmailVerificationDeliveryResult CreateAndSend(HttpRequest request, string userId,
+            string email, string fullName)
         {
             int lifetimeMinutes = PositiveSetting("EmailVerification:CodeLifetimeMinutes", 10);
             int cooldownSeconds = PositiveSetting("EmailVerification:ResendCooldownSeconds", 60);
-            string code = GenerateCode();
+            string localDemoCode;
+            bool useLocalDemo = TryGetLocalDemoCode(request, out localDemoCode);
+            string code = useLocalDemo ? localDemoCode : GenerateCode();
             byte[] salt = new byte[16];
             using (var random = RandomNumberGenerator.Create()) random.GetBytes(salt);
             byte[] codeHash = HashCode(code, salt);
@@ -91,6 +123,9 @@ namespace LearningHub
                 }
             }
 
+            if (useLocalDemo)
+                return EmailVerificationDeliveryResult.LocalDemo(code);
+
             try
             {
                 EmailSender.SendVerification(email, fullName, code, lifetimeMinutes);
@@ -111,21 +146,21 @@ namespace LearningHub
                 }
                 throw;
             }
+            return EmailVerificationDeliveryResult.EmailSent();
         }
 
-        public static bool TrySendForEmail(string email)
+        public static EmailVerificationDeliveryResult TrySendForEmail(HttpRequest request, string email)
         {
             DataTable user = DBHelper.ExecuteQuery(
                 @"SELECT TOP 1 UserID,Email,FullName
                   FROM dbo.Users
                   WHERE LOWER(Email)=@Email AND IsEmailVerified=0",
                 new SqlParameter("@Email", SqlDbType.NVarChar, 150) { Value = email.ToLowerInvariant() });
-            if (user.Rows.Count != 1) return false;
+            if (user.Rows.Count != 1) return EmailVerificationDeliveryResult.NotApplicable();
 
             DataRow row = user.Rows[0];
-            CreateAndSend(Convert.ToString(row["UserID"]), Convert.ToString(row["Email"]),
+            return CreateAndSend(request, Convert.ToString(row["UserID"]), Convert.ToString(row["Email"]),
                 Convert.ToString(row["FullName"]));
-            return true;
         }
 
         public static EmailVerificationOutcome VerifyCode(string email, string code)
@@ -256,6 +291,27 @@ namespace LearningHub
             if (code == null || code.Length != 6) return false;
             for (int i = 0; i < code.Length; i++)
                 if (code[i] < '0' || code[i] > '9') return false;
+            return true;
+        }
+
+        private static bool TryGetLocalDemoCode(HttpRequest request, out string code)
+        {
+            code = null;
+            bool allowLocalDemo;
+            if (!bool.TryParse(ConfigurationManager.AppSettings["EmailVerification:AllowLocalDemoFallback"],
+                    out allowLocalDemo) || !allowLocalDemo)
+                return false;
+            if (request == null || !request.IsLocal || HttpContext.Current == null ||
+                !HttpContext.Current.IsDebuggingEnabled)
+                return false;
+            if (!EmailSender.UsesNetworkDelivery() || EmailSender.HasNetworkCredentials())
+                return false;
+
+            string configuredCode = ConfigurationManager.AppSettings["EmailVerification:LocalDemoCode"];
+            if (!IsSixDigitCode(configuredCode))
+                throw new InvalidOperationException(
+                    "EmailVerification:LocalDemoCode must contain exactly six digits.");
+            code = configuredCode;
             return true;
         }
 

@@ -20,7 +20,12 @@ namespace LearningHub.Account
             string pendingEmail = Convert.ToString(Session[EmailVerificationService.PendingEmailSessionKey]);
             if (!string.IsNullOrWhiteSpace(pendingEmail)) txtEmail.Text = pendingEmail;
 
-            if (Request.QueryString["sent"] == "1")
+            string localDemoCode = Convert.ToString(
+                Session[EmailVerificationService.PendingLocalDemoCodeSessionKey]);
+            if (EmailVerificationService.IsSixDigitCode(localDemoCode) &&
+                (Request.QueryString["demo"] == "1" || Request.QueryString["recent"] == "1"))
+                ShowLocalDemo(localDemoCode);
+            else if (Request.QueryString["sent"] == "1")
                 ShowSuccess("We sent a six-digit verification code to your email.");
             else if (Request.QueryString["recent"] == "1")
                 ShowSuccess("A code was sent recently. Check your email or wait one minute before requesting another code.");
@@ -46,6 +51,7 @@ namespace LearningHub.Account
                     outcome == EmailVerificationOutcome.AlreadyVerified)
                 {
                     Session.Remove(EmailVerificationService.PendingEmailSessionKey);
+                    Session.Remove(EmailVerificationService.PendingLocalDemoCodeSessionKey);
                     Response.Redirect("~/Account/Login.aspx?emailVerified=1");
                     return;
                 }
@@ -75,12 +81,27 @@ namespace LearningHub.Account
             Session[EmailVerificationService.PendingEmailSessionKey] = email;
             try
             {
-                EmailVerificationService.TrySendForEmail(email);
-                ShowSuccess("If this account still needs verification, a new six-digit code has been sent.");
+                EmailVerificationDeliveryResult delivery =
+                    EmailVerificationService.TrySendForEmail(Request, email);
+                if (delivery.IsLocalDemo)
+                {
+                    Session[EmailVerificationService.PendingLocalDemoCodeSessionKey] = delivery.LocalDemoCode;
+                    ShowLocalDemo(delivery.LocalDemoCode);
+                }
+                else
+                {
+                    Session.Remove(EmailVerificationService.PendingLocalDemoCodeSessionKey);
+                    ShowSuccess("If this account still needs verification, a new six-digit code has been sent.");
+                }
             }
             catch (VerificationRateLimitException ex)
             {
-                ShowSuccess(ex.Message);
+                string localDemoCode = Convert.ToString(
+                    Session[EmailVerificationService.PendingLocalDemoCodeSessionKey]);
+                if (EmailVerificationService.IsSixDigitCode(localDemoCode))
+                    ShowLocalDemo(localDemoCode);
+                else
+                    ShowSuccess(ex.Message);
             }
             catch (SmtpException ex)
             {
@@ -110,6 +131,15 @@ namespace LearningHub.Account
         {
             lblMessage.Visible = false;
             litSentMessage.Text = message;
+            pnlSent.Visible = true;
+        }
+
+        private void ShowLocalDemo(string code)
+        {
+            lblMessage.Visible = false;
+            litSentMessage.Text = "Gmail is not configured on this local computer. " +
+                "Local demo mode is active. Use verification code <strong>" +
+                System.Web.HttpUtility.HtmlEncode(code) + "</strong>.";
             pnlSent.Visible = true;
         }
     }

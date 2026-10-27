@@ -13,15 +13,10 @@ namespace LearningHub
         public static void SendVerification(string recipient, string fullName, string verificationCode,
             int lifetimeMinutes)
         {
-            string deliveryMethod = Environment.GetEnvironmentVariable("LEARNINGHUB_EMAIL_DELIVERY_METHOD");
-            if (string.IsNullOrWhiteSpace(deliveryMethod))
-                deliveryMethod = ConfigurationManager.AppSettings["Email:DeliveryMethod"] ?? "Network";
-
+            string deliveryMethod = GetDeliveryMethod();
             bool pickup = deliveryMethod.Equals("PickupDirectory", StringComparison.OrdinalIgnoreCase);
-            string username = Environment.GetEnvironmentVariable("LEARNINGHUB_SMTP_USERNAME");
-            if (string.IsNullOrWhiteSpace(username))
-                username = ConfigurationManager.AppSettings["Email:SmtpUsername"];
-            string appPassword = Environment.GetEnvironmentVariable("LEARNINGHUB_SMTP_APP_PASSWORD");
+            string username = GetUsername();
+            string appPassword = GetAppPassword();
 
             if (!pickup && (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(appPassword)))
                 throw new InvalidOperationException(
@@ -81,6 +76,37 @@ namespace LearningHub
                     client.Send(message);
                 }
             }
+        }
+
+        public static bool UsesNetworkDelivery()
+        {
+            return !GetDeliveryMethod().Equals("PickupDirectory", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool HasNetworkCredentials()
+        {
+            return !string.IsNullOrWhiteSpace(GetUsername()) && !string.IsNullOrWhiteSpace(GetAppPassword());
+        }
+
+        private static string GetDeliveryMethod()
+        {
+            string deliveryMethod = Environment.GetEnvironmentVariable("LEARNINGHUB_EMAIL_DELIVERY_METHOD");
+            return string.IsNullOrWhiteSpace(deliveryMethod)
+                ? ConfigurationManager.AppSettings["Email:DeliveryMethod"] ?? "Network"
+                : deliveryMethod.Trim();
+        }
+
+        private static string GetUsername()
+        {
+            string username = Environment.GetEnvironmentVariable("LEARNINGHUB_SMTP_USERNAME");
+            return string.IsNullOrWhiteSpace(username)
+                ? ConfigurationManager.AppSettings["Email:SmtpUsername"]
+                : username;
+        }
+
+        private static string GetAppPassword()
+        {
+            return Environment.GetEnvironmentVariable("LEARNINGHUB_SMTP_APP_PASSWORD");
         }
     }
 }

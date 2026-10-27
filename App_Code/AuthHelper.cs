@@ -2,6 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Net.Mail;
 using System.Web;
 using System.Web.Security;
 using System.Web.SessionState;
@@ -48,13 +49,40 @@ namespace LearningHub
         }
         public static bool IsValidEmail(string email)
         {
-            return !string.IsNullOrWhiteSpace(email) && email.Length <= 150 &&
-                Regex.IsMatch(email, @"^[^\s@]+@[^\s@]+\.[^\s@]+$");
+            if (string.IsNullOrWhiteSpace(email) || email.Length > 150 || email != email.Trim() ||
+                !Regex.IsMatch(email, @"^[^\s@]+@[^\s@]+\.[^\s@]+$"))
+                return false;
+            for (int i = 0; i < email.Length; i++)
+                if (char.IsControl(email[i])) return false;
+            try
+            {
+                var parsed = new MailAddress(email);
+                return parsed.Address.Equals(email, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+        }
+        public static bool IsValidFullName(string fullName)
+        {
+            if (string.IsNullOrWhiteSpace(fullName) || fullName.Length < 2 || fullName.Length > 100 ||
+                fullName != fullName.Trim())
+                return false;
+            bool containsLetter = false;
+            for (int i = 0; i < fullName.Length; i++)
+            {
+                if (char.IsControl(fullName[i])) return false;
+                if (char.IsLetter(fullName[i])) containsLetter = true;
+            }
+            return containsLetter;
         }
         public static bool IsStrongPassword(string password)
         {
-            return password != null && password.Length >= 10 && password.Length <= 128 &&
-                Regex.IsMatch(password, "[A-Z]") && Regex.IsMatch(password, "[a-z]") &&
+            if (password == null || password.Length < 10 || password.Length > 128) return false;
+            for (int i = 0; i < password.Length; i++)
+                if (char.IsControl(password[i])) return false;
+            return Regex.IsMatch(password, "[A-Z]") && Regex.IsMatch(password, "[a-z]") &&
                 Regex.IsMatch(password, "[0-9]") && Regex.IsMatch(password, @"[^a-zA-Z0-9\s]");
         }
         public static string HashPassword(string plainPassword)

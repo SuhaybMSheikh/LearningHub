@@ -53,9 +53,13 @@ namespace LearningHub.Account
                 if (!Convert.ToBoolean(row["IsEmailVerified"]))
                 {
                     Session[EmailVerificationService.PendingEmailSessionKey] = email;
-                    EmailVerificationService.CreateAndSend(userId, email, row["FullName"].ToString());
+                    EmailVerificationDeliveryResult delivery = EmailVerificationService.CreateAndSend(
+                        Request, userId, email, row["FullName"].ToString());
+                    StoreDelivery(delivery);
                     LoginThrottle.Clear(email);
-                    destination = "~/Account/VerifyEmail.aspx?sent=1";
+                    destination = delivery.IsLocalDemo
+                        ? "~/Account/VerifyEmail.aspx?demo=1"
+                        : "~/Account/VerifyEmail.aspx?sent=1";
                 }
                 else
                 {
@@ -87,6 +91,15 @@ namespace LearningHub.Account
             }
             if (destination != null) Response.Redirect(destination);
         }
+
+        private void StoreDelivery(EmailVerificationDeliveryResult delivery)
+        {
+            if (delivery.IsLocalDemo)
+                Session[EmailVerificationService.PendingLocalDemoCodeSessionKey] = delivery.LocalDemoCode;
+            else
+                Session.Remove(EmailVerificationService.PendingLocalDemoCodeSessionKey);
+        }
+
         private void ShowError(string message)
         {
             lblMessage.CssClass = "form-error";

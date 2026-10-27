@@ -17,10 +17,24 @@ namespace LearningHub.Account
             if (!Page.IsValid) return;
             string fullName = txtFullName.Text.Trim();
             string email = txtEmail.Text.Trim().ToLowerInvariant();
-            if (fullName.Length < 2 || fullName.Length > 100 || !AuthHelper.IsValidEmail(email) ||
-                !AuthHelper.IsStrongPassword(txtPassword.Text) || txtPassword.Text != txtConfirmPassword.Text)
+            if (!AuthHelper.IsValidFullName(fullName))
             {
-                ShowError("Check your name, email and password requirements, then confirm that both passwords match.");
+                ShowError("Enter a name containing 2 to 100 characters and at least one letter.");
+                return;
+            }
+            if (!AuthHelper.IsValidEmail(email))
+            {
+                ShowError("Enter a valid email address of no more than 150 characters.");
+                return;
+            }
+            if (!AuthHelper.IsStrongPassword(txtPassword.Text))
+            {
+                ShowError("Create a 10 to 128 character password with uppercase, lowercase, number and symbol characters.");
+                return;
+            }
+            if (txtPassword.Text != txtConfirmPassword.Text)
+            {
+                ShowError("Your passwords do not match.");
                 return;
             }
             string userId = null;
@@ -51,9 +65,13 @@ namespace LearningHub.Account
             if (string.IsNullOrEmpty(userId)) return;
             try
             {
-                EmailVerificationService.CreateAndSend(userId, email, fullName);
+                EmailVerificationDeliveryResult delivery =
+                    EmailVerificationService.CreateAndSend(Request, userId, email, fullName);
                 Session[EmailVerificationService.PendingEmailSessionKey] = email;
-                Response.Redirect("~/Account/VerifyEmail.aspx?sent=1");
+                StoreDelivery(delivery);
+                Response.Redirect(delivery.IsLocalDemo
+                    ? "~/Account/VerifyEmail.aspx?demo=1"
+                    : "~/Account/VerifyEmail.aspx?sent=1");
             }
             catch (VerificationRateLimitException)
             {
@@ -76,6 +94,15 @@ namespace LearningHub.Account
                 ShowError("Your account was created, but the verification request could not be saved. Sign in to try again.");
             }
         }
+
+        private void StoreDelivery(EmailVerificationDeliveryResult delivery)
+        {
+            if (delivery.IsLocalDemo)
+                Session[EmailVerificationService.PendingLocalDemoCodeSessionKey] = delivery.LocalDemoCode;
+            else
+                Session.Remove(EmailVerificationService.PendingLocalDemoCodeSessionKey);
+        }
+
         private void ShowError(string message) { lblMessage.Text = message; lblMessage.Visible = true; }
     }
 }
