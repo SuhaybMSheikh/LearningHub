@@ -93,7 +93,12 @@ CREATE TABLE FoodItems (
     Calories DECIMAL(10,2) NOT NULL DEFAULT 0,
     ProteinGrams DECIMAL(10,2) NOT NULL DEFAULT 0,
     CarbsGrams DECIMAL(10,2) NOT NULL DEFAULT 0,
-    FatGrams DECIMAL(10,2) NOT NULL DEFAULT 0
+    FatGrams DECIMAL(10,2) NOT NULL DEFAULT 0,
+    -- Meal builder section: 1 = Base, 2 = Main ingredients, 3 = Toppings & sides.
+    BuilderSection TINYINT NOT NULL CONSTRAINT DF_FoodItems_BuilderSection DEFAULT 2
+        CONSTRAINT CK_FoodItems_BuilderSection CHECK (BuilderSection IN (1, 2, 3)),
+    -- Base items only: served on a plate, in a bowl, or as an open sandwich (bread bases).
+    ServedIn NVARCHAR(10) NULL CONSTRAINT CK_FoodItems_ServedIn CHECK (ServedIn IN (N'Plate', N'Bowl', N'Sandwich'))
 );
 
 CREATE TABLE MealPlans (

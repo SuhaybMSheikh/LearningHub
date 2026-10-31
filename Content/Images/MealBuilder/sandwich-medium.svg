@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="An open sandwich on a plate with several toppings">
+  <!-- Placeholder artwork: replace with sandwich-medium.png -->
+  <ellipse cx="300" cy="438" rx="245" ry="36" fill="#1f3a2b" opacity=".13"/>
+  <ellipse cx="300" cy="334" rx="258" ry="152" fill="#dfe6e1"/>
+  <ellipse cx="300" cy="322" rx="258" ry="152" fill="#ffffff"/>
+  <ellipse cx="300" cy="326" rx="188" ry="108" fill="#f2f5f2" stroke="#e1e7e2" stroke-width="3"/>
+  <g>
+    <path d="M190 360c-30-6-40-60-10-92 20-22 52-26 74-14 26-24 80-24 110 0 24-12 58-6 74 18 26 36 10 84-22 90z" fill="#b8793a"/>
+    <path d="M196 352c-22-6-28-50-4-76 18-18 44-20 64-8 24-22 74-22 100 0 22-10 50-4 64 16 20 30 8 70-18 74z" fill="#e9c98f"/>
+    <g fill="#d9b06d" opacity=".7"><circle cx="250" cy="300" r="3"/><circle cx="300" cy="320" r="2.5"/><circle cx="350" cy="296" r="3"/><circle cx="290" cy="290" r="2"/><circle cx="380" cy="330" r="2.5"/></g>
+  </g>
+  <path d="M214 330c10-26 40-30 58-20 16-18 50-18 66-2 18-14 50-8 60 14 10 22-8 40-30 38-12 14-40 16-56 4-18 12-48 12-62-2-24 4-42-12-36-32z" fill="#7cb84f" stroke="#4f8a35" stroke-width="2"/>
+  <path d="M232 300l136-8 10 30-150 8z" fill="#f6c444" stroke="#d9a31f" stroke-width="2" opacity=".95"/>
+  <g>
+    <ellipse cx="262" cy="316" rx="30" ry="18" fill="#e2453b"/><ellipse cx="262" cy="316" rx="21" ry="12" fill="#f07a5f"/>
+    <ellipse cx="334" cy="318" rx="30" ry="18" fill="#e2453b"/><ellipse cx="334" cy="318" rx="21" ry="12" fill="#f07a5f"/>
+  </g>
+</svg>

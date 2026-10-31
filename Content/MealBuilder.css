@@ -44,8 +44,32 @@
     display: none !important;
 }
 
-.meal-builder-message:not(:empty) {
-    margin: 0 0 1rem !important;
+/* Shown as a floating toast so the panels never shift when a message appears. */
+.meal-builder-page .meal-builder-message:not(:empty) {
+    position: fixed;
+    z-index: 60;
+    bottom: 1.5rem;
+    left: 50%;
+    width: max-content;
+    max-width: min(32rem, calc(100vw - 2rem));
+    margin: 0 !important;
+    transform: translateX(-50%);
+    box-shadow: 0 14px 34px rgba(20, 48, 33, .2);
+    font-size: .86rem;
+    font-weight: 700;
+    animation: meal-toast-in .25s ease;
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+.meal-builder-page .meal-builder-message.is-hiding {
+    opacity: 0;
+    transform: translate(-50%, .75rem);
+    pointer-events: none;
+}
+
+@keyframes meal-toast-in {
+    from { opacity: 0; transform: translate(-50%, .75rem); }
+    to { opacity: 1; transform: translateX(-50%); }
 }
 
 .meal-builder-grid {
@@ -161,6 +185,85 @@
     scrollbar-width: thin;
 }
 
+.ingredient-section[hidden] {
+    display: none;
+}
+
+.ingredient-section + .ingredient-section {
+    margin-top: .6rem;
+    padding-top: 1rem;
+    border-top: 1px dashed #d6e2d4;
+}
+
+.ingredient-section-heading {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .6rem;
+    margin-bottom: .65rem;
+}
+
+.ingredient-section-number {
+    display: grid;
+    width: 1.6rem;
+    height: 1.6rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #285d3d;
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.meal-builder-page.app-page .ingredient-section-heading h3 {
+    margin: 0;
+    font-size: .92rem;
+}
+
+.ingredient-section-heading p {
+    margin: .15rem 0 0;
+    color: #718078;
+    font-size: .68rem;
+}
+
+.ingredient-section-count {
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    background: #eef5eb;
+    color: #356047;
+    font-size: .68rem;
+    font-weight: 800;
+}
+
+.ingredient-section-lock {
+    margin: 0 0 .65rem;
+    padding: .5rem .7rem;
+    border-radius: .6rem;
+    background: #fbf5e6;
+    color: #775f2a;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+.ingredient-section.is-locked .ingredient-section-number {
+    background: #a7b4ab;
+}
+
+.ingredient-section.is-locked .ingredient-card {
+    opacity: .62;
+}
+
+.ingredient-section.is-locked .ingredient-card:hover,
+.ingredient-section.is-locked .ingredient-card[open] {
+    opacity: 1;
+}
+
+.ingredient-section-cards {
+    display: grid;
+    gap: .55rem;
+}
+
 .ingredient-card {
     border: 1px solid #e1e8df;
     border-radius: .9rem;
@@ -172,6 +275,11 @@
 .ingredient-card[open] {
     border-color: #a8c6ad;
     box-shadow: 0 7px 20px rgba(35, 61, 46, .08);
+}
+
+.meal-builder-page .ingredient-card.is-selected {
+    border-color: #4f9a62;
+    box-shadow: 0 0 0 2px rgba(79, 154, 98, .28);
 }
 
 .ingredient-card.is-dragging {
@@ -234,6 +342,30 @@
     font-size: .68rem;
 }
 
+.ingredient-tag {
+    display: inline-block;
+    margin-top: .3rem;
+    padding: .12rem .45rem;
+    border-radius: 999px;
+    font-size: .6rem;
+    font-weight: 800;
+}
+
+.ingredient-tag-plate {
+    background: #fbf0e1;
+    color: #85571e;
+}
+
+.ingredient-tag-bowl {
+    background: #e2f1ec;
+    color: #2d6857;
+}
+
+.ingredient-tag-sandwich {
+    background: #f6ead9;
+    color: #7a4b1c;
+}
+
 .ingredient-chevron {
     width: .55rem;
     height: .55rem;
@@ -288,13 +420,54 @@
 }
 
 .ingredient-add span {
-    display: grid;
+    position: relative;
+    flex: 0 0 auto;
     width: 1.25rem;
     height: 1.25rem;
-    place-items: center;
     border-radius: 50%;
     background: rgba(255, 255, 255, .16);
-    font-size: 1rem;
+}
+
+/* The plus is drawn with two bars so it sits exactly in the middle of its circle,
+   whatever the font metrics of a "+" glyph would be. */
+.ingredient-add span::before,
+.ingredient-add span::after,
+.bowl-drop-prompt span::before,
+.bowl-drop-prompt span::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50%;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+}
+
+.ingredient-add span::after,
+.bowl-drop-prompt span::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.meal-builder-page .ingredient-add.aspNetDisabled,
+.meal-builder-page .ingredient-add.aspNetDisabled:hover,
+.meal-builder-page .ingredient-add.aspNetDisabled:active {
+    background: #dfe6e0;
+    box-shadow: none;
+    color: #5f7066 !important;
+    cursor: default;
+    filter: none;
+    transform: none;
+}
+
+.ingredient-add.aspNetDisabled span {
+    display: none;
+}
+
+.ingredient-card.is-selected .ingredient-add.aspNetDisabled {
+    background: #e3f2e6;
+    color: #285d3d !important;
 }
 
 .ingredient-empty {
@@ -383,14 +556,13 @@
 }
 
 .bowl-drop-prompt span {
-    display: grid;
+    position: relative;
+    flex: 0 0 auto;
     width: 1.15rem;
     height: 1.15rem;
-    place-items: center;
     border-radius: 50%;
     background: #285d3d;
     color: white;
-    font-size: .9rem;
 }
 
 .meal-bowl-image {
@@ -509,6 +681,20 @@
 .bowl-ingredient-name small {
     color: #7c8982;
     font-size: .62rem;
+}
+
+.bowl-ingredient-base {
+    display: inline-block;
+    margin-right: .2rem;
+    padding: .05rem .4rem;
+    border-radius: 999px;
+    background: #285d3d;
+    color: #fff;
+    font-size: .55rem;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
 }
 
 .serving-stepper {
@@ -748,7 +934,9 @@
     .ingredient-card,
     .ingredient-chevron,
     .meal-bowl-image,
-    .macro-progress-fill {
+    .macro-progress-fill,
+    .meal-builder-page .meal-builder-message:not(:empty) {
         transition: none;
+        animation: none;
     }
 }

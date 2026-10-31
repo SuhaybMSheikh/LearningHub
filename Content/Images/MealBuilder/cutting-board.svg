@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="An empty wooden cutting board">
+  <!-- Placeholder artwork: replace with cutting-board.png -->
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9a066"/>
+      <stop offset="1" stop-color="#b97a42"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a5672f"/>
+      <stop offset="1" stop-color="#7f4c22"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="300" cy="455" rx="235" ry="34" fill="#1f3a2b" opacity=".12"/>
+  <g transform="rotate(-6 300 320)">
+    <rect x="70" y="210" width="400" height="230" rx="38" fill="url(#edge)"/>
+    <rect x="70" y="196" width="400" height="230" rx="38" fill="url(#wood)"/>
+    <path d="M470 270h42a34 34 0 0 1 0 68h-42z" fill="url(#edge)"/>
+    <path d="M470 258h42a34 34 0 0 1 0 68h-42z" fill="url(#wood)"/>
+    <circle cx="512" cy="292" r="12" fill="#8a5428"/>
+    <g fill="none" stroke="#a96b35" stroke-width="3" stroke-linecap="round" opacity=".45">
+      <path d="M110 240c80 12 170-10 250 4s70 10 80 6"/>
+      <path d="M100 290c90 16 150-14 240 2s90 14 110 8"/>
+      <path d="M112 340c70 10 160-12 230 2s80 10 100 6"/>
+      <path d="M130 388c80 8 140-10 220 0s60 8 80 4"/>
+      <ellipse cx="300" cy="305" rx="34" ry="12"/>
+    </g>
+    <rect x="70" y="196" width="400" height="230" rx="38" fill="none" stroke="#f0c48f" stroke-width="3" opacity=".5"/>
+  </g>
+</svg>

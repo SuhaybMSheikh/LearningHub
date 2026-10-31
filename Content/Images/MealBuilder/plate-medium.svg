@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="A plate with a medium serving of food">
+  <!-- Placeholder artwork: replace with plate-medium.png -->
+  <ellipse cx="300" cy="438" rx="245" ry="36" fill="#1f3a2b" opacity=".13"/>
+  <ellipse cx="300" cy="334" rx="258" ry="152" fill="#dfe6e1"/>
+  <ellipse cx="300" cy="322" rx="258" ry="152" fill="#ffffff"/>
+  <ellipse cx="300" cy="326" rx="188" ry="108" fill="#f2f5f2" stroke="#e1e7e2" stroke-width="3"/>
+  <g>
+    <ellipse cx="250" cy="318" rx="98" ry="54" fill="#efe6cd"/>
+    <ellipse cx="250" cy="308" rx="90" ry="46" fill="#faf5e6"/>
+    <g fill="#ffffff" stroke="#e7dcbc" stroke-width="1.5">
+      <ellipse cx="212" cy="300" rx="9" ry="4" transform="rotate(-20 212 300)"/>
+      <ellipse cx="240" cy="290" rx="9" ry="4" transform="rotate(15 240 290)"/>
+      <ellipse cx="270" cy="298" rx="9" ry="4" transform="rotate(-35 270 298)"/>
+      <ellipse cx="294" cy="312" rx="9" ry="4" transform="rotate(10 294 312)"/>
+      <ellipse cx="228" cy="322" rx="9" ry="4" transform="rotate(30 228 322)"/>
+      <ellipse cx="258" cy="326" rx="9" ry="4" transform="rotate(-10 258 326)"/>
+      <ellipse cx="196" cy="320" rx="9" ry="4" transform="rotate(5 196 320)"/>
+      <ellipse cx="286" cy="284" rx="9" ry="4" transform="rotate(40 286 284)"/>
+    </g>
+  </g>
+  <g fill="#5a9e4b" stroke="#3f7d35" stroke-width="2">
+    <ellipse cx="372" cy="300" rx="34" ry="16" transform="rotate(-25 372 300)"/>
+    <ellipse cx="392" cy="324" rx="30" ry="14" transform="rotate(20 392 324)"/>
+  </g>
+  <g stroke="#a86b32" stroke-width="2">
+    <rect x="308" y="258" width="96" height="30" rx="14" fill="#dca867" transform="rotate(-12 356 273)"/>
+    <rect x="316" y="286" width="96" height="30" rx="14" fill="#e3b475" transform="rotate(-8 364 301)"/>
+    <path d="M330 266l12 18M352 262l12 18M374 258l12 18" fill="none" stroke="#9b5f2a" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g>
+    <circle cx="348" cy="352" r="22" fill="#e2453b"/>
+    <circle cx="348" cy="352" r="14" fill="#f07a5f"/>
+    <circle cx="343" cy="349" r="2.5" fill="#fce3a6"/><circle cx="353" cy="356" r="2.5" fill="#fce3a6"/>
+  </g>
+  <g>
+    <circle cx="396" cy="356" r="20" fill="#e2453b"/><circle cx="396" cy="356" r="12" fill="#f07a5f"/>
+    <g fill="#f6c93c" stroke="#d9a520" stroke-width="1.5">
+      <circle cx="210" cy="362" r="7"/><circle cx="224" cy="370" r="7"/><circle cx="240" cy="364" r="7"/><circle cx="198" cy="350" r="7"/>
+    </g>
+    <g fill="#9bcf7d" stroke="#4f8a3c" stroke-width="3">
+      <circle cx="300" cy="372" r="17"/><circle cx="268" cy="380" r="17"/>
+    </g>
+  </g>
+</svg>

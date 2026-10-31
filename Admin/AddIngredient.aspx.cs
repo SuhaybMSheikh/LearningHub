@@ -39,6 +39,8 @@ namespace LearningHub.Admin
             txtProtein.Text = Convert.ToDecimal(row["ProteinGrams"]).ToString("0.##", CultureInfo.InvariantCulture);
             txtCarbs.Text = Convert.ToDecimal(row["CarbsGrams"]).ToString("0.##", CultureInfo.InvariantCulture);
             txtFat.Text = Convert.ToDecimal(row["FatGrams"]).ToString("0.##", CultureInfo.InvariantCulture);
+            ddlBuilderSection.SelectedValue = Convert.ToString(row["BuilderSection"]);
+            ddlServedIn.SelectedValue = row["ServedIn"] == DBNull.Value ? "" : Convert.ToString(row["ServedIn"]);
             btnSaveFood.Text = "Save ingredient";
         }
         protected void btnSaveFood_Click(object sender, EventArgs e)
@@ -61,6 +63,11 @@ namespace LearningHub.Admin
                 return;
             }
             if (newCategory.Length > 0 && (newCategory.Length < 2 || newCategory.Length > 100)) { lblFoodMessage.Text="Use 2-100 characters for the category name."; return; }
+            int builderSection;
+            if (!int.TryParse(ddlBuilderSection.SelectedValue, out builderSection) || builderSection < 1 || builderSection > 3) { lblFoodMessage.Text="Choose a meal builder section."; return; }
+            string servedIn = ddlServedIn.SelectedValue;
+            if (builderSection == 1 && servedIn != "Plate" && servedIn != "Bowl" && servedIn != "Sandwich") { lblFoodMessage.Text="Choose whether this base is served on a plate, in a bowl or as a sandwich."; return; }
+            if (builderSection != 1) servedIn = null;
             int id = IngredientId;
             try
             {
@@ -82,11 +89,12 @@ namespace LearningHub.Admin
                             if(Convert.ToInt32(command.ExecuteScalar())>0){lblFoodMessage.Text="That ingredient already exists in this category.";return;}
                         }
                         string sql = id == 0
-                            ? @"INSERT INTO FoodItems (FoodCategoryID, FoodName, ServingDescription, Calories, ProteinGrams, CarbsGrams, FatGrams)
-                                VALUES (@CategoryId, @Name, @Serving, @Calories, @Protein, @Carbs, @Fat)"
+                            ? @"INSERT INTO FoodItems (FoodCategoryID, FoodName, ServingDescription, Calories, ProteinGrams, CarbsGrams, FatGrams, BuilderSection, ServedIn)
+                                VALUES (@CategoryId, @Name, @Serving, @Calories, @Protein, @Carbs, @Fat, @Section, @ServedIn)"
                             : @"UPDATE FoodItems SET FoodCategoryID = @CategoryId, FoodName = @Name,
                                    ServingDescription = @Serving, Calories = @Calories, ProteinGrams = @Protein,
-                                   CarbsGrams = @Carbs, FatGrams = @Fat WHERE FoodItemID = @Id";
+                                   CarbsGrams = @Carbs, FatGrams = @Fat, BuilderSection = @Section,
+                                   ServedIn = @ServedIn WHERE FoodItemID = @Id";
                         using(var command=new SqlCommand(sql,connection,transaction))
                         {
                         command.Parameters.AddRange(new SqlParameter[] {
@@ -97,6 +105,8 @@ namespace LearningHub.Admin
                             new SqlParameter("@Protein", SqlDbType.Decimal) { Value = protein },
                             new SqlParameter("@Carbs", SqlDbType.Decimal) { Value = carbs },
                             new SqlParameter("@Fat", SqlDbType.Decimal) { Value = fat },
+                            new SqlParameter("@Section", SqlDbType.TinyInt) { Value = builderSection },
+                            new SqlParameter("@ServedIn", SqlDbType.NVarChar, 10) { Value = (object)servedIn ?? DBNull.Value },
                             new SqlParameter("@Id", SqlDbType.Int) { Value = id } });
                         if(command.ExecuteNonQuery()!=1){lblFoodMessage.Text="Ingredient no longer exists.";return;}
                         }

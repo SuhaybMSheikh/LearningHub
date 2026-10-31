@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
+using System.Web;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 
@@ -13,6 +15,26 @@ namespace LearningHub.Students
         private const decimal DailyProtein = 50m;
         private const decimal DailyCarbs = 275m;
         private const decimal DailyFat = 78m;
+
+        // FoodItems.BuilderSection values.
+        private const int BaseSection = 1;
+        private const int MainSection = 2;
+        private const int ExtrasSection = 3;
+
+        private const string ImageFolder = "~/Content/Images/MealBuilder/";
+
+        private DataTable foods;
+        private int baseFoodId;
+
+        protected class BuilderSectionView
+        {
+            public int Number { get; set; }
+            public string Title { get; set; }
+            public string Hint { get; set; }
+            public bool Locked { get; set; }
+            public DataView Foods { get; set; }
+            public int Count { get { return Foods.Count; } }
+        }
 
         private Dictionary<int, decimal> Plate
         {
@@ -28,6 +50,11 @@ namespace LearningHub.Students
             }
         }
 
+        protected bool HasBase
+        {
+            get { return baseFoodId != 0; }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!AuthHelper.IsLoggedIn(Session))
@@ -36,65 +63,106 @@ namespace LearningHub.Students
                 return;
             }
 
-            if (!IsPostBack)
-            {
-                BindCategories();
-            }
-
-            BindFoods();
-            BindPlate();
-        }
-
-        private void BindCategories()
-        {
-            ddlFilter.DataSource = DBHelper.ExecuteQuery(
-                "SELECT FoodCategoryID, CategoryName FROM FoodCategories ORDER BY CategoryName");
-            ddlFilter.DataTextField = "CategoryName";
-            ddlFilter.DataValueField = "FoodCategoryID";
-            ddlFilter.DataBind();
-            ddlFilter.Items.Insert(0, new ListItem("All categories", "0"));
-        }
-
-        private void BindFoods()
-        {
-            int categoryId;
-            if (!int.TryParse(ddlFilter.SelectedValue, out categoryId)) categoryId = 0;
-
-            DataTable foods = DBHelper.ExecuteQuery(
+            foods = DBHelper.ExecuteQuery(
                 @"SELECT f.FoodItemID, f.FoodName, f.ServingDescription, f.Calories,
-                         f.ProteinGrams, f.CarbsGrams, f.FatGrams, c.CategoryName
+                         f.ProteinGrams, f.CarbsGrams, f.FatGrams, f.BuilderSection, f.ServedIn,
+                         c.CategoryName
                   FROM FoodItems f JOIN FoodCategories c ON c.FoodCategoryID = f.FoodCategoryID
-                  WHERE @CategoryId = 0 OR f.FoodCategoryID = @CategoryId
-                  ORDER BY f.FoodName",
-                new SqlParameter("@CategoryId", SqlDbType.Int) { Value = categoryId });
+                  ORDER BY f.FoodName");
 
-            rptFoods.DataSource = foods;
-            rptFoods.DataBind();
+            RefreshBuilder();
+        }
+
+        private void RefreshBuilder()
+        {
+            RemoveUnavailableFoods();
+            baseFoodId = FindBaseFoodId();
+            BindPlate();
+            BindSections();
+        }
+
+        private void BindSections()
+        {
+            rptSections.DataSource = new List<BuilderSectionView>
+            {
+                CreateSection(BaseSection, "Choose your base",
+                    "Pick one. It decides whether your meal is served on a plate or in a bowl."),
+                CreateSection(MainSection, "Add main ingredients",
+                    "Add as many fruits, proteins and vegetables as you like."),
+                CreateSection(ExtrasSection, "Toppings & sides",
+                    "Finish with a drink, dairy, beans or nuts.")
+            };
+            rptSections.DataBind();
             pnlNoFoods.Visible = foods.Rows.Count == 0;
+        }
+
+        private BuilderSectionView CreateSection(int number, string title, string hint)
+        {
+            return new BuilderSectionView
+            {
+                Number = number,
+                Title = title,
+                Hint = hint,
+                Locked = number != BaseSection && !HasBase,
+                Foods = new DataView(foods, "BuilderSection = " + number, "FoodName", DataViewRowState.CurrentRows)
+            };
         }
 
         protected void AddFood_Command(object sender, CommandEventArgs e)
         {
             int foodId;
-            if (!int.TryParse(Convert.ToString(e.CommandArgument), out foodId) || !FoodExists(foodId))
+            DataRow food = int.TryParse(Convert.ToString(e.CommandArgument), out foodId) ? FindFood(foodId) : null;
+            if (food == null)
             {
                 lblMessage.Text = "This ingredient is no longer available.";
+                RefreshBuilder();
                 return;
             }
 
-            decimal current;
-            Plate.TryGetValue(foodId, out current);
-            if (current >= 100m)
+            if (GetSection(food) == BaseSection)
             {
-                lblMessage.Text = "One ingredient cannot exceed 100 servings.";
+                AddBase(food, foodId);
+            }
+            else if (!HasBase)
+            {
+                lblMessage.Text = "Pick a base from step 1 first.";
+            }
+            else
+            {
+                decimal current;
+                Plate.TryGetValue(foodId, out current);
+                if (current >= 100m)
+                {
+                    lblMessage.Text = "One ingredient cannot exceed 100 servings.";
+                }
+                else
+                {
+                    Plate[foodId] = current + 1m;
+                    lblMessage.Text = current == 0m
+                        ? "Ingredient added to your meal."
+                        : "Another serving was added.";
+                }
+            }
+
+            RefreshBuilder();
+        }
+
+        private void AddBase(DataRow food, int foodId)
+        {
+            if (baseFoodId == foodId)
+            {
+                lblMessage.Text = "This is already your base. Use the + button in your meal to add servings.";
                 return;
             }
 
-            Plate[foodId] = current + 1m;
-            lblMessage.Text = current == 0m
-                ? "Ingredient added to your bowl."
-                : "Another serving was added.";
-            BindPlate();
+            bool swapped = HasBase;
+            if (swapped) Plate.Remove(baseFoodId);
+            Plate[foodId] = 1m;
+
+            string vessel = GetVesselName(Convert.ToString(food["ServedIn"]));
+            lblMessage.Text = swapped
+                ? "Base swapped. Your meal is now served " + vessel + "."
+                : "Base added. Your meal is served " + vessel + ". Now add your main ingredients.";
         }
 
         protected void rptPlate_ItemCommand(object source, RepeaterCommandEventArgs e)
@@ -104,6 +172,10 @@ namespace LearningHub.Students
 
             decimal servings;
             if (!Plate.TryGetValue(foodId, out servings)) return;
+
+            string removedMessage = foodId == baseFoodId
+                ? "Base removed. Pick a new base to keep building."
+                : "Ingredient removed from your meal.";
 
             switch (e.CommandName)
             {
@@ -122,7 +194,7 @@ namespace LearningHub.Students
                     if (servings <= 1m)
                     {
                         Plate.Remove(foodId);
-                        lblMessage.Text = "Ingredient removed from your bowl.";
+                        lblMessage.Text = removedMessage;
                     }
                     else
                     {
@@ -132,18 +204,36 @@ namespace LearningHub.Students
                     break;
                 case "remove":
                     Plate.Remove(foodId);
-                    lblMessage.Text = "Ingredient removed from your bowl.";
+                    lblMessage.Text = removedMessage;
                     break;
             }
 
-            BindPlate();
+            RefreshBuilder();
         }
 
-        private bool FoodExists(int foodId)
+        private DataRow FindFood(int foodId)
         {
-            return Convert.ToInt32(DBHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM FoodItems WHERE FoodItemID = @Id",
-                new SqlParameter("@Id", SqlDbType.Int) { Value = foodId })) > 0;
+            foreach (DataRow food in foods.Rows)
+            {
+                if (Convert.ToInt32(food["FoodItemID"]) == foodId) return food;
+            }
+            return null;
+        }
+
+        private static int GetSection(DataRow food)
+        {
+            return Convert.ToInt32(food["BuilderSection"]);
+        }
+
+        // The base is the first base-section food in the meal (foods are sorted by name).
+        private int FindBaseFoodId()
+        {
+            foreach (DataRow food in foods.Rows)
+            {
+                int id = Convert.ToInt32(food["FoodItemID"]);
+                if (GetSection(food) == BaseSection && Plate.ContainsKey(id)) return id;
+            }
+            return 0;
         }
 
         private void BindPlate()
@@ -154,25 +244,32 @@ namespace LearningHub.Students
             decimal carbs = 0m;
             decimal fat = 0m;
             decimal totalServings = 0m;
+            string servedIn = null;
 
-            DataTable foods = DBHelper.ExecuteQuery(
-                "SELECT FoodItemID, FoodName, ServingDescription, Calories, ProteinGrams, CarbsGrams, FatGrams FROM FoodItems ORDER BY FoodName");
-
-            var availableIds = new HashSet<int>();
             foreach (DataRow food in foods.Rows)
             {
                 int id = Convert.ToInt32(food["FoodItemID"]);
-                availableIds.Add(id);
-
                 decimal servings;
                 if (!Plate.TryGetValue(id, out servings)) continue;
 
+                bool isBase = id == baseFoodId;
                 decimal rowCalories = Convert.ToDecimal(food["Calories"]) * servings;
                 decimal rowProtein = Convert.ToDecimal(food["ProteinGrams"]) * servings;
                 decimal rowCarbs = Convert.ToDecimal(food["CarbsGrams"]) * servings;
                 decimal rowFat = Convert.ToDecimal(food["FatGrams"]) * servings;
-                result.Rows.Add(id, food["FoodName"], food["ServingDescription"], servings,
-                    rowCalories, rowProtein, rowCarbs, rowFat);
+
+                DataRow row = result.NewRow();
+                row.ItemArray = new object[] { id, food["FoodName"], food["ServingDescription"], servings,
+                    rowCalories, rowProtein, rowCarbs, rowFat, isBase };
+                if (isBase)
+                {
+                    result.Rows.InsertAt(row, 0);
+                    servedIn = Convert.ToString(food["ServedIn"]);
+                }
+                else
+                {
+                    result.Rows.Add(row);
+                }
 
                 calories += rowCalories;
                 protein += rowProtein;
@@ -181,7 +278,6 @@ namespace LearningHub.Students
                 totalServings += servings;
             }
 
-            RemoveUnavailableFoods(availableIds);
             rptPlate.DataSource = result;
             rptPlate.DataBind();
 
@@ -203,9 +299,8 @@ namespace LearningHub.Students
                 Percent(protein, DailyProtein) + "% protein, " + Percent(carbs, DailyCarbs) +
                 "% carbs, and " + Percent(fat, DailyFat) + "% fat.";
 
-            imgBowl.ImageUrl = GetBowlImage(ingredientCount);
-            imgBowl.AlternateText = GetBowlAltText(ingredientCount);
-            lblBowlCaption.Text = GetBowlCaption(ingredientCount);
+            int extrasCount = HasBase ? ingredientCount - 1 : ingredientCount;
+            SetMealImage(HasBase ? servedIn : null, extrasCount);
         }
 
         private static DataTable CreatePlateTable()
@@ -219,11 +314,15 @@ namespace LearningHub.Students
             result.Columns.Add("ProteinGrams", typeof(decimal));
             result.Columns.Add("CarbsGrams", typeof(decimal));
             result.Columns.Add("FatGrams", typeof(decimal));
+            result.Columns.Add("IsBase", typeof(bool));
             return result;
         }
 
-        private void RemoveUnavailableFoods(HashSet<int> availableIds)
+        private void RemoveUnavailableFoods()
         {
+            var availableIds = new HashSet<int>();
+            foreach (DataRow food in foods.Rows) availableIds.Add(Convert.ToInt32(food["FoodItemID"]));
+
             var missingIds = new List<int>();
             foreach (int foodId in Plate.Keys)
             {
@@ -248,28 +347,97 @@ namespace LearningHub.Students
             return Math.Round(value * 100m / dailyValue, 0).ToString("0");
         }
 
-        private static string GetBowlImage(int ingredientCount)
+        // No base: cutting board. With a base: plate-*, bowl-* or sandwich-* (bread on a plate),
+        // filling up as main ingredients and toppings are added (0-1 light, 2-3 medium, 4+ full).
+        private void SetMealImage(string servedIn, int extrasCount)
         {
-            if (ingredientCount == 0) return "~/Content/Images/MealBuilder/bowl-empty.png";
-            if (ingredientCount <= 2) return "~/Content/Images/MealBuilder/bowl-light.png";
-            if (ingredientCount <= 4) return "~/Content/Images/MealBuilder/bowl-medium.png";
-            return "~/Content/Images/MealBuilder/bowl-full.png";
+            if (string.IsNullOrEmpty(servedIn))
+            {
+                imgBowl.ImageUrl = GetArtwork("cutting-board");
+                imgBowl.AlternateText = "An empty wooden cutting board";
+                lblBowlCaption.Text = "Pick a base to start your meal";
+                return;
+            }
+
+            string vessel = servedIn == "Bowl" ? "bowl" : servedIn == "Sandwich" ? "sandwich" : "plate";
+            string stage = extrasCount <= 1 ? "light" : extrasCount <= 3 ? "medium" : "full";
+            imgBowl.ImageUrl = GetArtwork(vessel + "-" + stage);
+
+            if (vessel == "sandwich")
+            {
+                if (stage == "light")
+                {
+                    imgBowl.AlternateText = "A slice of bread on a plate with a few toppings";
+                    lblBowlCaption.Text = "A fresh start";
+                }
+                else if (stage == "medium")
+                {
+                    imgBowl.AlternateText = "An open sandwich on a plate with several toppings";
+                    lblBowlCaption.Text = "Your sandwich is stacking up";
+                }
+                else
+                {
+                    imgBowl.AlternateText = "A fully loaded open sandwich on a plate";
+                    lblBowlCaption.Text = "A fully loaded sandwich";
+                }
+            }
+            else if (stage == "light")
+            {
+                imgBowl.AlternateText = "A " + vessel + " with a light serving of food";
+                lblBowlCaption.Text = "A fresh start";
+            }
+            else if (stage == "medium")
+            {
+                imgBowl.AlternateText = "A " + vessel + " with a medium serving of food";
+                lblBowlCaption.Text = "Your " + vessel + " is filling up";
+            }
+            else
+            {
+                imgBowl.AlternateText = "A " + vessel + " filled with a full meal";
+                lblBowlCaption.Text = "A full, colorful meal";
+            }
         }
 
-        private static string GetBowlAltText(int ingredientCount)
+        // Uses the PNG artwork when it exists, otherwise the SVG placeholder.
+        private string GetArtwork(string name)
         {
-            if (ingredientCount == 0) return "An empty white salad bowl";
-            if (ingredientCount <= 2) return "A white bowl with a light serving of salad";
-            if (ingredientCount <= 4) return "A white bowl with a medium serving of salad";
-            return "A white bowl filled with a large salad";
+            string png = ImageFolder + name + ".png";
+            return File.Exists(Server.MapPath(png)) ? png : ImageFolder + name + ".svg";
         }
 
-        private static string GetBowlCaption(int ingredientCount)
+        private static string GetVesselName(string servedIn)
         {
-            if (ingredientCount == 0) return "Your bowl is ready";
-            if (ingredientCount <= 2) return "A fresh start";
-            if (ingredientCount <= 4) return "Your bowl is filling up";
-            return "A full, colorful meal";
+            if (servedIn == "Bowl") return "in a bowl";
+            if (servedIn == "Sandwich") return "as a sandwich";
+            return "on a plate";
+        }
+
+        protected bool CanAdd(object foodId, object section)
+        {
+            int id = Convert.ToInt32(foodId);
+            return Convert.ToInt32(section) == BaseSection ? id != baseFoodId : HasBase;
+        }
+
+        protected string GetCardCssClass(object foodId, object section)
+        {
+            if (Convert.ToInt32(section) == BaseSection)
+                return Convert.ToInt32(foodId) == baseFoodId ? " is-selected" : string.Empty;
+            return HasBase ? string.Empty : " is-locked";
+        }
+
+        protected string GetAddButtonText(object foodId, object section)
+        {
+            if (Convert.ToInt32(section) != BaseSection) return "Add to meal";
+            if (Convert.ToInt32(foodId) == baseFoodId) return "Your current base";
+            return HasBase ? "Swap to this base" : "Use as base";
+        }
+
+        protected string GetServedInTag(object section, object servedIn)
+        {
+            if (Convert.ToInt32(section) != BaseSection || servedIn == DBNull.Value) return string.Empty;
+            string value = Convert.ToString(servedIn);
+            return "<span class=\"ingredient-tag ingredient-tag-" + HttpUtility.HtmlAttributeEncode(value.ToLowerInvariant()) +
+                "\">Served " + HttpUtility.HtmlEncode(GetVesselName(value)) + "</span>";
         }
 
         protected string GetFoodImage(string foodName)
@@ -318,7 +486,7 @@ namespace LearningHub.Students
             else if (name.Contains("avocado")) image = "avocado.svg";
             else if (name.Contains("water")) image = "water.svg";
 
-            return "~/Content/Images/MealBuilder/" + image;
+            return ImageFolder + image;
         }
 
         protected void btnSave_Click(object sender, EventArgs e)
@@ -329,9 +497,9 @@ namespace LearningHub.Students
                 lblMessage.Text = "Enter a meal name between 3 and 150 characters.";
                 return;
             }
-            if (Plate.Count == 0)
+            if (!HasBase)
             {
-                lblMessage.Text = "Add at least one ingredient before saving.";
+                lblMessage.Text = "Pick a base from step 1 before saving.";
                 return;
             }
 

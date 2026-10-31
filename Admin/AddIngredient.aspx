@@ -11,6 +11,19 @@
         <p><asp:Label runat="server" AssociatedControlID="ddlCategory" Text="Category" /><br />
             <asp:DropDownList ID="ddlCategory" runat="server" />
 </p>
+        <p><asp:Label runat="server" AssociatedControlID="ddlBuilderSection" Text="Meal builder section" /><br />
+            <asp:DropDownList ID="ddlBuilderSection" runat="server">
+                <asp:ListItem Value="1" Text="Base (one per meal, sets plate, bowl or sandwich)" />
+                <asp:ListItem Value="2" Text="Main ingredients" Selected="True" />
+                <asp:ListItem Value="3" Text="Toppings &amp; sides" />
+            </asp:DropDownList></p>
+        <p><asp:Label runat="server" AssociatedControlID="ddlServedIn" Text="Served in (base ingredients only)" /><br />
+            <asp:DropDownList ID="ddlServedIn" runat="server">
+                <asp:ListItem Value="" Text="Not a base" />
+                <asp:ListItem Value="Plate" Text="Plate" />
+                <asp:ListItem Value="Bowl" Text="Bowl" />
+                <asp:ListItem Value="Sandwich" Text="Sandwich (bread on a plate)" />
+            </asp:DropDownList></p>
         <p><asp:Label runat="server" AssociatedControlID="txtFoodName" Text="Food name" /><br />
             <asp:TextBox ID="txtFoodName" runat="server" MaxLength="150" Width="350" />
             <asp:RequiredFieldValidator runat="server" ControlToValidate="txtFoodName" ValidationGroup="Food"
