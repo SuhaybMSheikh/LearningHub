@@ -1,0 +1,113 @@
+{
+  "Title": "[Demo] Build a Balanced Lunch Bowl",
+  "Category": "Practical Meal Planning",
+  "Introduction": "A 10-minute campus lunch challenge: help Aisha turn a rice-only lunch into a varied bowl, then build your own meal and check what you learned.",
+  "Sections": [
+    {
+      "Title": "1. Your campus lunch challenge",
+      "Blocks": [
+        {
+          "Type": "text",
+          "Text": "It is 12:30 pm and Aisha has one hour before her next class. At the campus cafe, she starts with a bowl of plain rice. Your task is to help her add variety and explain the choices.\n\nBy the end of this lesson you should be able to identify vegetables and fruit, whole grains, and protein foods; plan a more varied lunch; and use the virtual Meal Builder to compare ingredient combinations."
+        },
+        {
+          "Type": "image",
+          "Asset": "empty-bowl.png"
+        },
+        {
+          "Type": "text",
+          "Text": "Pause and think: if this were your lunch, what would you add first? Write down two ingredients before continuing.\n\nImage note: this is an illustrative bowl, not a measured serving or a nutrition label."
+        }
+      ]
+    },
+    {
+      "Title": "2. Use a simple meal-planning guide",
+      "Blocks": [
+        {
+          "Type": "text",
+          "Text": "Health Canada uses a visual guide with vegetables and fruit taking half the plate, whole grains a quarter, and protein foods a quarter. The same idea can help when ingredients are mixed in a bowl. These proportions describe a planning pattern rather than exact serving amounts.\n\nFor this example, Aisha chooses vegetables, brown rice and tofu. The source guide is linked in the final section."
+        },
+        {
+          "Type": "video",
+          "Asset": "build-a-bowl.mp4"
+        },
+        {
+          "Type": "text",
+          "Text": "Video transcript (silent, 12 seconds):\n0-3 seconds: an empty bowl.\n3-6 seconds: a lightly filled bowl.\n6-9 seconds: a medium-filled bowl.\n9-12 seconds: a fuller bowl.\n\nWatch for the progression from empty to full. The artwork demonstrates the lesson layout; it does not measure food-group proportions or show the exact recipe below."
+        }
+      ]
+    },
+    {
+      "Title": "3. Make Aisha's lunch more varied",
+      "Blocks": [
+        {
+          "Type": "image",
+          "Asset": "finished-bowl.png"
+        },
+        {
+          "Type": "text",
+          "Text": "Aisha's example lunch plan:\n- Whole grain: brown rice.\n- Protein food: tofu.\n- Vegetables: broccoli and carrots.\n- Fruit alongside the bowl: an apple.\n- Drink: water.\n\nThe image is an illustration, not a photograph of this exact recipe. Ingredient amounts will be chosen in the Meal Builder; the picture does not establish calories or portion sizes."
+        },
+        {
+          "Type": "text",
+          "Text": "Make it your own: replace tofu with chicken, or choose another available protein food. Keep the purpose of each ingredient in mind rather than copying the picture.\n\nQuick check: which food group does brown rice represent? Say the answer before moving on."
+        }
+      ]
+    },
+    {
+      "Title": "4. Try it in the Virtual Meal Builder",
+      "Blocks": [
+        {
+          "Type": "text",
+          "Text": "Open the Meal Builder from the Student Dashboard in another tab.\n\n1. Search for brown rice and add it to your bowl.\n2. Add tofu, broccoli and carrots if available; use comparable foods if your database differs.\n3. Adjust servings using the + and - controls. Read the serving description before comparing the numbers.\n4. Note the total calories, protein, carbohydrates and fat.\n5. Swap one ingredient and record which totals change.\n6. Save your plan as Campus Lunch Challenge.\n\nThe displayed values come from the ingredient database. This activity has no single calorie target; the goal is to observe how ingredients and servings affect the totals."
+        },
+        {
+          "Type": "text",
+          "Text": "Reflect in the lesson discussion: Which ingredient did you swap, and what changed in the displayed totals? Give one reason for your choice.\n\nFinish by taking the quiz below, then mark the lesson complete.\n\nReference for Section 2: Health Canada, Make healthy meals with Canada's food guide plate.\nhttps://www.canada.ca/en/health-canada/services/food-guide/eating-support/cooking/make-healthy-meals-plate.html"
+        }
+      ]
+    }
+  ],
+  "QuizTitle": "Balanced Lunch Bowl: Check Your Understanding",
+  "Questions": [
+    {
+      "Type": "TrueFalse",
+      "Text": "The plate-planning guide in this lesson can also be used when foods are served in a bowl.",
+      "Answer": "True",
+      "Options": []
+    },
+    {
+      "Type": "MultipleChoice",
+      "Text": "Which option adds both a protein food and vegetables to Aisha's rice?",
+      "Options": [
+        "More rice and water",
+        "Tofu, broccoli and carrots",
+        "Only an apple",
+        "Only fruit juice"
+      ],
+      "Answer": "2"
+    },
+    {
+      "Type": "ShortAnswer",
+      "Text": "Which protein food is used in Aisha's example lunch? Answer with one word.",
+      "Answer": "tofu",
+      "Options": []
+    },
+    {
+      "Type": "MultipleChoice",
+      "Text": "Where should you check the nutrition values for the ingredients you add in this activity?",
+      "Options": [
+        "Estimate them from the bowl image",
+        "Assume every ingredient has the same values",
+        "Use the serving descriptions and totals in the Meal Builder"
+      ],
+      "Answer": "3"
+    },
+    {
+      "Type": "TrueFalse",
+      "Text": "The demo bowl picture gives the exact calorie total for Aisha's lunch.",
+      "Answer": "False",
+      "Options": []
+    }
+  ]
+}

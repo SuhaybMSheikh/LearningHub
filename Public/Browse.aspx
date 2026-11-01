@@ -36,20 +36,20 @@
         <div class="public-lesson-grid">
             <asp:Repeater ID="gvResources" runat="server">
                 <ItemTemplate>
-                    <article class="public-lesson-card">
-                        <div class="lh-card-media"><img class="public-lesson-image" src='<%# ResolveUrl("~/Content/Images/" + new[] { "nutrition.svg", "planning.svg", "shopping.svg" }[Container.ItemIndex % 3]) %>' alt="" width="600" height="360" loading="lazy" /></div>
+                    <asp:HyperLink runat="server" CssClass="public-lesson-card public-lesson-card-link" NavigateUrl='<%# "~/Public/ResourceDetail.aspx?ResourceID=" + Eval("ResourceID") %>'>
+                        <div class="lh-card-media"><img class="public-lesson-image" src='<%# ResolveUrl("~/Content/Images/" + new[] { "nutrition.svg", "planning.svg", "shopping.svg" }[(Convert.ToInt32(Eval("ResourceID")) - 1) % 3]) %>' alt="" width="600" height="360" loading="lazy" /></div>
                         <div class="public-card-body">
                             <p class="public-category"><%#: Eval("CategoryName") %></p>
                             <h3><%#: Eval("Title") %></h3>
                             <p><%#: Eval("Preview") %></p>
                             <div class="public-card-action">
-                                <asp:HyperLink runat="server" NavigateUrl='<%# "~/Public/ResourceDetail.aspx?ResourceID=" + Eval("ResourceID") %>'>View lesson preview &rarr;</asp:HyperLink>
+                                <span>View lesson preview &rarr;</span>
                                 <asp:PlaceHolder runat="server" Visible='<%# !LearningHub.AuthHelper.IsLoggedIn(Session) %>'>
                                     <p class="public-guest-note">Sign in to read the full lesson.</p>
                                 </asp:PlaceHolder>
                             </div>
                         </div>
-                    </article>
+                    </asp:HyperLink>
                 </ItemTemplate>
             </asp:Repeater>
         </div>

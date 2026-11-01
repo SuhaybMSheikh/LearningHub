@@ -57,6 +57,12 @@ body.public-page {
 /* Database-backed lesson cards. */
 .public-lesson-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
 .public-lesson-card { background: var(--public-surface); border: 1px solid var(--public-border); border-radius: .7rem; overflow: hidden; display: flex; flex-direction: column; }
+.public-page a.public-lesson-card-link,
+.public-page a.public-lesson-card-link:hover { color: var(--public-ink); text-decoration: none; }
+.public-lesson-card-link { cursor: pointer; }
+.public-lesson-card-link .public-card-action > span { color: var(--public-accent); font-weight: 600; }
+.public-lesson-card-link:hover .public-card-action > span,
+.public-lesson-card-link:focus-visible .public-card-action > span { text-decoration: underline; text-underline-offset: .22em; }
 .public-lesson-image { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; }
 .public-card-body { padding: 1.35rem; flex: 1; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .public-category { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--public-accent); }
