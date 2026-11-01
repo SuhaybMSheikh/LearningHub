@@ -1,5 +1,6 @@
 using System;
 using System.Data;
+using System.Data.SqlClient;
 
 namespace LearningHub.Admin
 {
@@ -10,7 +11,12 @@ namespace LearningHub.Admin
             if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
             if (AuthHelper.GetCurrentUserRole(Session) != "Admin") Response.Redirect("~/Students/Dashboard.aspx");
             if (IsPostBack) return;
+            try { LoadDashboard(); }
+            catch (SqlException ex) { PageErrors.ShowLoadError(lblMessage, ex); }
+        }
 
+        private void LoadDashboard()
+        {
             DataRow totals = DBHelper.ExecuteQuery(
                 @"SELECT (SELECT COUNT(*) FROM Users) AS Users,
                          (SELECT COUNT(*) FROM Assessments WHERE IsDeleted=0) AS Quizzes,

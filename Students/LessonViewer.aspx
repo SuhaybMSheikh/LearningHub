@@ -10,9 +10,10 @@
         <p>Choose a lesson to read:</p>
         <asp:GridView ID="gvLessons" runat="server" AutoGenerateColumns="false">
             <Columns>
-                <asp:HyperLinkField HeaderText="Lesson" DataTextField="Title"
-                    DataNavigateUrlFields="ResourceID"
-                    DataNavigateUrlFormatString="~/Students/LessonViewer.aspx?LessonID={0}" />
+                <%-- TemplateField + <%#: so the title is HTML-encoded (HyperLinkField does not encode its text). --%>
+                <asp:TemplateField HeaderText="Lesson"><ItemTemplate>
+                    <asp:HyperLink runat="server" NavigateUrl='<%# "~/Students/LessonViewer.aspx?LessonID=" + Eval("ResourceID") %>' Text='<%#: Eval("Title") %>' />
+                </ItemTemplate></asp:TemplateField>
             </Columns>
         </asp:GridView>
     </asp:Panel>

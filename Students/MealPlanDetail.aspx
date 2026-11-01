@@ -19,7 +19,7 @@
                     <asp:BoundField DataField="FatGrams" HeaderText="Fat (g)" DataFormatString="{0:0.##}" />
                 </Columns>
             </asp:GridView>
-            <p><strong>Current totals:</strong>
+            <p><strong>Totals when saved:</strong>
                 <asp:Label ID="lblCalories" runat="server" /> kcal;
                 <asp:Label ID="lblProtein" runat="server" /> g protein;
                 <asp:Label ID="lblCarbs" runat="server" /> g carbs;
@@ -28,6 +28,8 @@
                 <asp:Label ID="lblDailyValues" runat="server" /></p>
             <p>These general references are 2,000 kcal, 50 g protein, 275 g carbs, and 78 g fat.
                 <a href="https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels">FDA Daily Values</a></p>
+            <p><asp:Button ID="btnDelete" runat="server" Text="Delete this plan" CausesValidation="false" OnClick="btnDelete_Click"
+                OnClientClick="return confirm('Delete this meal plan? This cannot be undone.');" /></p>
         </asp:Panel>
         <p><asp:HyperLink runat="server" NavigateUrl="~/Students/MyMealPlans.aspx">Back to my plans</asp:HyperLink></p>
     </section>

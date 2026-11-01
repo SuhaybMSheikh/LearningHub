@@ -21,8 +21,7 @@ namespace LearningHub
             string path = Request.AppRelativeCurrentExecutionFilePath;
             bool admin = path.StartsWith("~/Admin/", StringComparison.OrdinalIgnoreCase);
             bool student = path.StartsWith("~/Students/", StringComparison.OrdinalIgnoreCase);
-            bool account = path.Equals("~/Account/Profile.aspx", StringComparison.OrdinalIgnoreCase) ||
-                path.Equals("~/Account/MyEnrollments.aspx", StringComparison.OrdinalIgnoreCase);
+            bool account = path.Equals("~/Account/Profile.aspx", StringComparison.OrdinalIgnoreCase);
 
             // Signed authentication cookies are required even if a session ID is known.
             if (User.Identity.IsAuthenticated)
@@ -80,6 +79,15 @@ namespace LearningHub
         {
             Exception error = Server.GetLastError();
             if (error != null) System.Diagnostics.Trace.TraceError("Unhandled request error: {0}", error);
+            // Text containing < or > (e.g. "<b>") is blocked by ASP.NET request validation.
+            // Explain that to the user instead of showing a general error.
+            if (error != null && error.GetBaseException() is HttpRequestValidationException)
+            {
+                Server.ClearError();
+                Response.Redirect("~/Public/Error.aspx?reason=html", false);
+                Context.ApplicationInstance.CompleteRequest();
+            }
+            // Every other error falls through to the customErrors page in Web.config.
         }
 
         protected void Session_End(object sender, EventArgs e)

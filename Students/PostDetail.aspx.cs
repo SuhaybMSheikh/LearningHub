@@ -9,7 +9,12 @@ namespace LearningHub.Students
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
-            if (!IsPostBack) LoadPost();
+            if (!IsPostBack)
+            {
+                ViewState["ReplyToken"] = FormToken.Issue(Session);
+                try { LoadPost(); }
+                catch (SqlException ex) { pnlPost.Visible = false; PageErrors.ShowLoadError(lblMessage, ex); }
+            }
         }
 
         private void LoadPost()
@@ -56,19 +61,35 @@ namespace LearningHub.Students
                 lblMessage.Text = "Write a reply of 2–1000 characters.";
                 return;
             }
-            int exists = Convert.ToInt32(DBHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM DiscussionPosts WHERE PostID = @Id",
-                new SqlParameter("@Id", SqlDbType.Int) { Value = postId }));
-            if (exists == 0)
+            try
             {
-                lblMessage.Text = "Post not found.";
+                int exists = Convert.ToInt32(DBHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM DiscussionPosts WHERE PostID = @Id",
+                    new SqlParameter("@Id", SqlDbType.Int) { Value = postId }));
+                if (exists == 0)
+                {
+                    lblMessage.Text = "Post not found.";
+                    return;
+                }
+                // Spend this form's one-time token; re-sending the same form (Back + Resubmit) is refused.
+                if (!FormToken.Use(Session, ViewState["ReplyToken"] as string))
+                {
+                    lblMessage.Text = "This reply was already submitted.";
+                    return;
+                }
+                DBHelper.ExecuteNonQuery(
+                    "INSERT INTO Comments (PostID, UserID, Content) VALUES (@PostId, @UserId, @Content)",
+                    new SqlParameter("@PostId", SqlDbType.Int) { Value = postId },
+                    new SqlParameter("@UserId", SqlDbType.VarChar, 10) { Value = AuthHelper.GetCurrentUserId(Session) },
+                    new SqlParameter("@Content", SqlDbType.NVarChar, -1) { Value = content });
+            }
+            catch (SqlException ex)
+            {
+                // Not saved: give the form a fresh token so the student can simply press Post reply again.
+                ViewState["ReplyToken"] = FormToken.Issue(Session);
+                PageErrors.ShowSaveError(lblMessage, ex);
                 return;
             }
-            DBHelper.ExecuteNonQuery(
-                "INSERT INTO Comments (PostID, UserID, Content) VALUES (@PostId, @UserId, @Content)",
-                new SqlParameter("@PostId", SqlDbType.Int) { Value = postId },
-                new SqlParameter("@UserId", SqlDbType.VarChar, 10) { Value = AuthHelper.GetCurrentUserId(Session) },
-                new SqlParameter("@Content", SqlDbType.NVarChar, -1) { Value = content });
             Response.Redirect("~/Students/PostDetail.aspx?PostID=" + postId);
         }
     }

@@ -6,7 +6,7 @@
 <asp:Label ID="lblFoodMessage" runat="server" role="status" /><p><asp:Label ID="lblCount" runat="server" /></p>
 <div class="lesson-library-filters"><div><asp:Label runat="server" AssociatedControlID="txtSearch" Text="Search ingredients" /><asp:TextBox ID="txtSearch" runat="server" MaxLength="150" /></div>
 <div><asp:Label runat="server" AssociatedControlID="ddlCategory" Text="Category" /><asp:DropDownList ID="ddlCategory" runat="server" /></div>
-<a class="admin-primary" href="AddIngredient.aspx">+ Add ingredient</a><asp:Button ID="btnFilter" runat="server" Text="Filter" OnClick="btnFilter_Click" /><a href="ManageFood.aspx">Reset</a></div>
+<a class="admin-primary" href="AddIngredient.aspx">+ Add ingredient</a><asp:Button ID="btnFilter" runat="server" Text="Filter" OnClick="btnFilter_Click" /><a href="ManageFood.aspx">Reset</a><a href="ManageCategories.aspx">Manage categories</a></div>
         <asp:GridView ID="gvFoods" runat="server" AutoGenerateColumns="false" DataKeyNames="FoodItemID"
             EmptyDataText="No ingredients match your filters."
             OnRowDeleting="gvFoods_RowDeleting">

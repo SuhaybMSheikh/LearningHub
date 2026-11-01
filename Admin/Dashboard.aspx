@@ -16,8 +16,10 @@
             <article class="admin-management-card"><span class="admin-card-icon" aria-hidden="true">&#127807;</span><h2>Virtual Meal Builder</h2><p>Add or remove ingredients, organize food categories, and update nutrition values.</p><a class="admin-manage-button" href="ManageFood.aspx">Manage Virtual Meal Builder <span aria-hidden="true">&rarr;</span></a></article>
             <article class="admin-management-card"><span class="admin-card-icon" aria-hidden="true">&#128172;</span><h2>Discussions</h2><p>Review lesson conversations and moderate student posts and replies.</p><a class="admin-manage-button" href="ManageDiscussions.aspx">Manage Discussions <span aria-hidden="true">&rarr;</span></a></article>
             <article class="admin-management-card"><span class="admin-card-icon" aria-hidden="true">&#128101;</span><h2>Users</h2><p>Review registered accounts and manage access and user roles.</p><a class="admin-manage-button" href="ManageUsers.aspx">Manage Users <span aria-hidden="true">&rarr;</span></a></article>
+            <article class="admin-management-card"><span class="admin-card-icon" aria-hidden="true">&#128193;</span><h2>Categories</h2><p>Add, rename or delete lesson and food categories.</p><a class="admin-manage-button" href="ManageCategories.aspx">Manage Categories <span aria-hidden="true">&rarr;</span></a></article>
         </div>
         <div class="admin-section-heading"><div><h2>Activity overview</h2><p>Current totals across LearningHub.</p></div></div>
+        <asp:Label ID="lblMessage" runat="server" role="status" />
         <ul class="admin-stats">
             <li>Users: <strong><asp:Label ID="lblUsers" runat="server" /></strong></li>
             <li>Lessons: <strong><asp:Label ID="lblLessons" runat="server" /></strong></li>

@@ -7,6 +7,10 @@ namespace LearningHub.Account
 {
     public partial class Login : System.Web.UI.Page
     {
+        // Checked when the email is unknown, so every failed login takes the same time
+        // and the response time does not reveal which emails are registered.
+        private static readonly string TimingDummyHash = AuthHelper.HashPassword(Guid.NewGuid().ToString());
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (AuthHelper.IsLoggedIn(Session)) Response.Redirect(AuthHelper.DashboardUrl(Session));
@@ -14,6 +18,7 @@ namespace LearningHub.Account
             {
                 pnlRegistered.Visible = Request.QueryString["registered"] == "1";
                 pnlEmailVerified.Visible = Request.QueryString["emailVerified"] == "1";
+                pnlPasswordReset.Visible = Request.QueryString["passwordReset"] == "1";
             }
         }
         protected void btnLogin_Click(object sender, EventArgs e)
@@ -38,8 +43,9 @@ namespace LearningHub.Account
                     "SELECT UserID, FullName, Role, PasswordHash, IsEmailVerified FROM dbo.Users WHERE LOWER(Email) = @Email",
                     new SqlParameter("@Email", SqlDbType.NVarChar, 150) { Value = email });
                 DataRow row = result.Rows.Count == 1 ? result.Rows[0] : null;
-                if (row == null || !AuthHelper.VerifyPassword(txtPassword.Text, row["PasswordHash"].ToString()) ||
-                    !AuthHelper.IsSupportedRole(row["Role"].ToString()))
+                string storedHash = row == null ? TimingDummyHash : row["PasswordHash"].ToString();
+                bool passwordMatches = AuthHelper.VerifyPassword(txtPassword.Text, storedHash);
+                if (row == null || !passwordMatches || !AuthHelper.IsSupportedRole(row["Role"].ToString()))
                 {
                     LoginThrottle.RecordFailure(email);
                     ShowError("The email or password is incorrect.");

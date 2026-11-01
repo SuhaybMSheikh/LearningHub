@@ -153,8 +153,8 @@ body.public-page {
 }
 .public-page nav a[href*="Register.aspx"]:hover { color: #fff; transform: translateY(-1px); }
 .public-page nav a[href*="Login.aspx"] { border: 1px solid var(--public-border); background: #fff; box-shadow: var(--lh-shadow-sm); }
-.public-page nav a[href*="Logout.aspx"] { color: #8a4b3d; }
-.public-page nav a[href*="Logout.aspx"]:hover { background: #fbeee9; color: #7a3a2c; }
+.public-page nav a[href*="Logout.aspx"], .public-page nav a.nav-logout { color: #8a4b3d; }
+.public-page nav a[href*="Logout.aspx"]:hover, .public-page nav a.nav-logout:hover { background: #fbeee9; color: #7a3a2c; }
 
 /* ---------- 4. Footer ---------- */
 .public-page footer {
@@ -541,6 +541,9 @@ body.public-page {
     overflow: hidden;
     overflow: clip; /* clip (not hidden) keeps position: sticky working inside */
 }
+/* Break very long words (e.g. a pasted URL) instead of letting them run past the card edge. */
+.public-page .app-page p,
+.public-page .public-detail-card p { overflow-wrap: break-word; }
 .public-page .app-page:not(.meal-builder-page)::before {
     content: '';
     position: absolute;

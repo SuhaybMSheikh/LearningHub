@@ -134,6 +134,13 @@ namespace LearningHub
             session["UserID"] = userId;
             session["FullName"] = fullName;
             session["Role"] = role == "Member" ? "Student" : role;
+            // Start a brand-new session after login, so a session ID that existed before login
+            // (for example one planted by an attacker) cannot be reused afterwards.
+            // The values above still work for the rest of this request (e.g. choosing the dashboard);
+            // on the next request Global.asax fills the new session from the signed login cookie.
+            session.Abandon();
+            HttpContext.Current.Response.Cookies.Add(
+                new HttpCookie("ASP.NET_SessionId", "") { Expires = DateTime.UtcNow.AddDays(-1), HttpOnly = true });
             FormsAuthentication.SetAuthCookie(userId, false);
         }
         public static void LogOut(HttpSessionState session)

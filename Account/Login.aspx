@@ -17,6 +17,7 @@
             <p class="auth-intro">Sign in to keep learning at your own pace.</p>
             <asp:Panel ID="pnlRegistered" runat="server" Visible="false" CssClass="form-success" role="status">Your student account is ready. Sign in to get started.</asp:Panel>
             <asp:Panel ID="pnlEmailVerified" runat="server" Visible="false" CssClass="form-success" role="status">Your email is verified. You can now sign in with your email and password.</asp:Panel>
+            <asp:Panel ID="pnlPasswordReset" runat="server" Visible="false" CssClass="form-success" role="status">Your password has been changed. Sign in with your new password.</asp:Panel>
             <asp:Label ID="lblMessage" runat="server" Visible="false" CssClass="form-error" role="alert" />
             <asp:ValidationSummary ID="vsLogin" runat="server" ValidationGroup="Login" CssClass="validation-summary" HeaderText="Please check the following:" role="alert" />
             <asp:Panel ID="pnlLogin" runat="server" DefaultButton="btnLogin">
@@ -36,6 +37,7 @@
                 </div>
                 <asp:Button ID="btnLogin" runat="server" Text="Sign in" CssClass="public-button auth-button" OnClick="btnLogin_Click" ValidationGroup="Login" />
             </asp:Panel>
+            <p class="auth-switch"><asp:HyperLink runat="server" NavigateUrl="~/Account/ForgotPassword.aspx">Forgot your password?</asp:HyperLink></p>
             <p class="auth-switch">New to LearningHub? <asp:HyperLink runat="server" NavigateUrl="~/Account/Register.aspx">Create a student account</asp:HyperLink></p>
             <div class="admin-note"><strong>Signing in as an administrator?</strong><p>Use the credentials provided to you. We will take you straight to your admin dashboard.</p></div>
         </div>

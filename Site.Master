@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" />
-    <link rel="stylesheet" type="text/css" href="~/Content/Theme3D.css?v=2" runat="server" />
+    <link rel="stylesheet" type="text/css" href="~/Content/Theme3D.css?v=4" runat="server" />
 </head>
 <body class="public-page">
     <div class="lh-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -27,12 +27,17 @@
                 <asp:HyperLink ID="hlAbout" runat="server" NavigateUrl="~/Public/About.aspx">About</asp:HyperLink>
 
                 <asp:HyperLink ID="hlDashboard" runat="server" NavigateUrl="~/Students/Dashboard.aspx">Dashboard</asp:HyperLink>
+                <%-- Student-only shortcuts (visibility set in Site.Master.cs). --%>
+                <asp:HyperLink ID="hlQuizzes" runat="server" NavigateUrl="~/Students/Quiz.aspx">Quizzes</asp:HyperLink>
+                <asp:HyperLink ID="hlMealBuilder" runat="server" NavigateUrl="~/Students/MealBuilder.aspx">Meal Builder</asp:HyperLink>
+                <asp:HyperLink ID="hlMyPlans" runat="server" NavigateUrl="~/Students/MyMealPlans.aspx">My Meal Plans</asp:HyperLink>
 
                 <asp:HyperLink ID="hlAdmin" runat="server" NavigateUrl="~/Admin/Dashboard.aspx">Admin</asp:HyperLink>
 
                 <asp:HyperLink ID="hlLogin" runat="server" NavigateUrl="~/Account/Login.aspx">Login</asp:HyperLink>
                 <asp:HyperLink ID="hlRegister" runat="server" NavigateUrl="~/Account/Register.aspx">Register</asp:HyperLink>
-                <asp:HyperLink ID="hlLogout" runat="server" NavigateUrl="~/Account/Logout.aspx">Logout</asp:HyperLink>
+                <%-- A postback (POST) button, not a plain link, so other websites cannot log users out by loading a URL. --%>
+                <asp:LinkButton ID="lbLogout" runat="server" CssClass="nav-logout" CausesValidation="false" OnClick="lbLogout_Click">Logout</asp:LinkButton>
             </nav>
         </header>
 

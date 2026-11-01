@@ -12,7 +12,7 @@ Open `LearningHub.slnx` from the repository root in Visual Studio. The website p
 2. Create a database named `WAPP_G4`.
 3. Run `Database/CreateDatabase.sql` against it once. If the tables already exist, do not rerun this schema script.
 4. If an older database still uses integer user IDs, complete `Database/MigrateUserIds.sql` before the feature migrations below.
-5. Run these safe, repeatable feature migrations in order: `Database/AddPhase1MealTables.sql`, `Database/AddQuizQuestionTypes.sql`, `Database/AddLessonSections.sql`, `Database/AddLessonMediaFiles.sql`, `Database/AddLessonBlocks.sql`, and `Database/AddEmailVerificationCodes.sql`.
+5. Run these safe, repeatable feature migrations in order: `Database/AddPhase1MealTables.sql`, `Database/AddQuizQuestionTypes.sql`, `Database/AddLessonSections.sql`, `Database/AddLessonMediaFiles.sql`, `Database/AddLessonBlocks.sql`, `Database/AddEmailVerificationCodes.sql`, `Database/AddMealPlanItemNutrition.sql` (saved meal plans keep the nutrition values from the day they were saved), `Database/AddPasswordResetCodes.sql` ("Forgot password" codes), and finally `Database/AddDataIntegrityConstraints.sql` (database rules: no negative nutrition, scores 0-100, known roles, no duplicate category names, foods, enrolments or plan items).
 6. Update the connection string in `Web.config` to point to your instance.
 7. For local testing, run `Database/SeedTestAccounts.sql`. It inserts the accounts below without overwriting any existing accounts.
 8. Run `Database/SeedPhase3Lessons.sql` after an Admin account exists to add four lesson categories and nine sample lessons. Re-running it preserves existing lesson edits.
@@ -68,7 +68,7 @@ Do not rerun `CreateDatabase.sql` on an existing database.
 - New registrations must verify their email address before signing in. After verification, every sign-in requires only the account email and password.
 - Verification codes expire after 10 minutes, are single-use, and are locked after five incorrect attempts. SQL Server stores a salted PBKDF2 hash rather than the six-digit code.
 - Signed Forms Authentication cookies establish identity. Roles are refreshed from the database on every page request.
-- All Admin and Students pages, plus Profile and My Enrollments, are protected centrally in `Global.asax.cs`.
+- All Admin and Students pages, plus Profile, are protected centrally in `Global.asax.cs`.
 - Five failed sign-ins for the same IP/email trigger a short backoff (in-memory, cleared on application restart).
 - Logout clears authentication and session data. Protected responses use no-store caching.
 - Before public deployment, disable debug compilation, use HTTPS, set `requireSSL="true"` on both `forms` and `httpCookies`, and remove the local test accounts. Remote visitors do not see detailed errors.
@@ -110,13 +110,14 @@ accounts or consuming ID numbers.
 | Folder | Owner | Contents |
 |---|---|---|
 | `/Public` | Member A | Homepage, Browse, Resource Detail, About |
-| `/Account` | Member B | Register, Login, Logout, Profile, My Progress, My Enrollments |
-| `/Students` | Member C | Dashboard, Lesson Viewer, Quiz, Quiz Result, Meal Builder, My Meal Plans, Meal Plan Detail, Assessments, Discussions |
-| `/Admin` | Member D | Admin Dashboard, Manage Resources, Manage Quizzes, Manage Food, Manage Users, Manage Discussions |
-| `/App_Code` | Shared | `DBHelper.cs` (DB access), `AuthHelper.cs` (owned by Member B), `/Models` (POCOs matching the schema) |
+| `/Account` | Member B | Register, Verify Email, Login, Forgot Password, Reset Password, Logout, Profile (name + password change) |
+| `/Students` | Member C | Dashboard, Lesson Viewer, Quiz, Quiz Result, Meal Builder, My Meal Plans, Meal Plan Detail, Discussions, Post Detail |
+| `/Admin` | Member D | Admin Dashboard, Manage Resources (+ Add Lesson, Add Quiz), Manage Food (+ Add Ingredient), Manage Categories, Manage Users, Manage Discussions |
+| `/App_Code` | Shared | `DBHelper.cs` (DB access), `AuthHelper.cs` (owned by Member B), email/verification helpers |
 | `Site.Master` / `Site.Master.cs` | Member A (build/style), all members (add their own nav links if needed) | Shared layout + role-based navigation |
 | `/Content`, `/Scripts` | Member A (base), everyone adds their own page-specific bits | CSS/JS |
-| `/Database` | Member D | Schema creation script |
+| `/Database` | Member D | Schema creation script and migrations |
+| `/Docs` | Shared | Guides, project roadmap and screenshots (not served by the website) |
 
 ## 4. Current features
 
@@ -124,12 +125,12 @@ accounts or consuming ID numbers.
 - Public Browse searches and filters lessons by category. Guests can read a preview; signed-in students can open the full lesson.
 - Admin Manage Resources adds, edits, lists and deletes lesson categories and lessons. The add/edit handlers validate input on the server.
 - The Student dashboard links to the lesson viewer, which reads full content from `LearningResources`.
-- Admin Manage Quizzes adds, edits and deletes lesson quizzes and true/false questions.
+- Admin adds, edits and deletes each lesson's quiz (true/false, multiple choice and short answer) from Manage Resources → Add/Manage Quiz.
 - Students take quizzes from the lesson viewer or Quizzes page. Scores are saved as percentages in Submissions and can be reopened from My Quiz Results.
 - Admin Manage Food adds, edits, lists and deletes food categories and food items. Foods used by saved plans can be edited but not deleted.
-- The Student Meal Builder adds foods by serving, shows live totals against general FDA Daily Values, and saves plans. My Meal Plans and Meal Plan Detail recalculate totals from current food values.
+- The Student Meal Builder adds foods by serving, shows live totals against general FDA Daily Values, and saves plans. Saved plans keep the nutrition values from the day they were saved, and students can delete their own plans.
 - Admin and Student dashboards show live counts. Students can mark lessons complete and view recent plans and quiz scores.
-- My Profile lets a signed-in user update their own name and email; My Progress summarizes their own lessons, quizzes and plans.
+- My Profile lets a signed-in user update their name and change their password (the email cannot be changed). The Student dashboard summarizes their lessons, quizzes and plans.
 - Students can post and reply in lesson discussions. Admins can moderate posts and replies and manage user roles.
 
 The current project calls the roadmap's Lessons table `LearningResources`, LessonCategories `Categories`, and ManageLessons page `ManageResources.aspx`.

@@ -11,19 +11,24 @@ namespace LearningHub.Public
         {
             if (!IsPostBack)
             {
-                ddlCategory.DataSource = DBHelper.ExecuteQuery(
-                    "SELECT CategoryID, CategoryName FROM Categories ORDER BY CategoryName");
-                ddlCategory.DataTextField = "CategoryName";
-                ddlCategory.DataValueField = "CategoryID";
-                ddlCategory.DataBind();
-                ddlCategory.Items.Insert(0, new ListItem("All categories", ""));
-                LoadResources();
+                try
+                {
+                    ddlCategory.DataSource = DBHelper.ExecuteQuery(
+                        "SELECT CategoryID, CategoryName FROM Categories ORDER BY CategoryName");
+                    ddlCategory.DataTextField = "CategoryName";
+                    ddlCategory.DataValueField = "CategoryID";
+                    ddlCategory.DataBind();
+                    ddlCategory.Items.Insert(0, new ListItem("All categories", ""));
+                    LoadResources();
+                }
+                catch (SqlException ex) { PageErrors.ShowLoadError(lblMessage, ex); }
             }
         }
 
         protected void btnSearch_Click(object sender, EventArgs e)
         {
-            LoadResources();
+            try { LoadResources(); }
+            catch (SqlException ex) { PageErrors.ShowLoadError(lblMessage, ex); }
         }
 
         private void LoadResources()
@@ -43,8 +48,8 @@ namespace LearningHub.Public
                   FROM LearningResources r
                   JOIN Categories c ON c.CategoryID = r.CategoryID
                   WHERE (@CategoryID = 0 OR r.CategoryID = @CategoryID)
-                    AND (@Search = N'' OR r.Title LIKE N'%' + @Search + N'%'
-                         OR c.CategoryName LIKE N'%' + @Search + N'%')
+                    AND (@Search = N'' OR CHARINDEX(@Search, r.Title) > 0
+                         OR CHARINDEX(@Search, c.CategoryName) > 0)
                   ORDER BY r.Title",
                 new SqlParameter("@CategoryID", SqlDbType.Int) { Value = categoryId },
                 new SqlParameter("@Search", SqlDbType.NVarChar, 100) { Value = search });

@@ -76,6 +76,9 @@ namespace LearningHub.Admin
                         if(q.Options.Length<2 || q.Options.Length>6 || q.Options.Any(x=>x.Length==0 || x.Length>300) || q.Options.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=q.Options.Length)
                             throw new ArgumentException(prefix+"enter 2-6 different options, one per line, up to 300 characters each.");
                         if(!int.TryParse(q.Answer,out option) || option<1 || option>q.Options.Length) throw new ArgumentException(prefix+"choose the correct option number.");
+                        // Options are saved as JSON in Questions.OptionsJson (NVARCHAR(4000)). Characters such as & and '
+                        // take 6 characters each in JSON, so check the saved size here instead of letting the database fail.
+                        if(json.Serialize(q.Options).Length>4000) throw new ArgumentException(prefix+"the options are too long to save. Shorten them (symbols such as & and ' count as several characters).");
                     }
                     else if(q.Type=="ShortAnswer") { if(q.Answer.Length<1 || q.Answer.Length>500) throw new ArgumentException(prefix+"enter a correct answer of 1-500 characters."); }
                     else throw new ArgumentException(prefix+"choose a supported question type.");

@@ -40,10 +40,21 @@ namespace LearningHub.Account
             string userId = null;
             try
             {
-                if (Convert.ToInt32(DBHelper.ExecuteScalar("SELECT COUNT(*) FROM dbo.Users WHERE LOWER(Email) = @Email",
-                    new SqlParameter("@Email", SqlDbType.NVarChar, 150) { Value = email })) > 0)
+                // An account that was never verified within 7 days is treated as abandoned and removed, so the
+                // real owner of the email can register. Unverified accounts cannot sign in, so they have no
+                // lessons, quizzes or plans to lose (their verification and reset codes are removed with them).
+                DBHelper.ExecuteNonQuery(
+                    @"DELETE FROM dbo.Users WHERE LOWER(Email) = @Email AND IsEmailVerified = 0
+                      AND DateRegistered < DATEADD(DAY, -7, GETDATE())",
+                    new SqlParameter("@Email", SqlDbType.NVarChar, 150) { Value = email });
+                object verified = DBHelper.ExecuteScalar("SELECT TOP 1 IsEmailVerified FROM dbo.Users WHERE LOWER(Email) = @Email",
+                    new SqlParameter("@Email", SqlDbType.NVarChar, 150) { Value = email });
+                if (verified != null)
                 {
-                    ShowError("An account with that email already exists. Please sign in instead.");
+                    ShowError(Convert.ToBoolean(verified)
+                        ? "An account with that email already exists. Please sign in instead."
+                        : "An account with that email is waiting for email verification. Check your inbox for the code, " +
+                          "or use \"Forgot your password?\" on the sign-in page to set a new password.");
                     return;
                 }
                 // Only student accounts can be created by public registration.

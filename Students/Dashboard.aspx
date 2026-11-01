@@ -6,13 +6,13 @@
     <section class="dashboard-shell">
         <asp:PlaceHolder ID="pnlDashboard" runat="server">
             <div class="dashboard-heading dashboard-heading-button" role="button" tabindex="0" title="View my profile"
-                onclick="document.getElementById('<%= lbOpenProfile.ClientID %>').click();"
-                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); document.getElementById('<%= lbOpenProfile.ClientID %>').click(); }">
+                onclick="location.href='<%= ResolveUrl("~/Account/Profile.aspx") %>';"
+                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); location.href='<%= ResolveUrl("~/Account/Profile.aspx") %>'; }">
                 <span class="public-eyebrow">STUDENT DASHBOARD</span>
                 <h1>Welcome, <%: LearningHub.AuthHelper.GetCurrentUserName(Session) %>.</h1>
                 <p>Your progress so far, followed by the places to continue learning. Select this card to view your profile.</p>
             </div>
-            <asp:LinkButton ID="lbOpenProfile" runat="server" CausesValidation="false" Style="display:none" TabIndex="-1" OnClick="lbOpenProfile_Click">Profile</asp:LinkButton>
+            <asp:Label ID="lblMessage" runat="server" role="status" />
             <ul>
                 <li>Lessons completed: <strong><asp:Label ID="lblCompleted" runat="server" /></strong></li>
                 <li>Quizzes taken: <strong><asp:Label ID="lblQuizzes" runat="server" /></strong></li>
@@ -53,23 +53,5 @@
                 </Columns>
             </asp:GridView>
         </asp:PlaceHolder>
-
-        <asp:Panel ID="pnlProfile" runat="server" Visible="false" CssClass="app-page">
-            <p><asp:LinkButton ID="lbBack" runat="server" CausesValidation="false" OnClick="lbBack_Click">&larr; Back to dashboard</asp:LinkButton></p>
-            <p class="public-eyebrow">Your account</p>
-            <h1>My Profile</h1>
-            <asp:Label ID="lblMessage" runat="server" role="status" />
-            <p>Role: <strong><asp:Label ID="lblRole" runat="server" /></strong><br />
-               Joined: <asp:Label ID="lblJoined" runat="server" /></p>
-            <p><asp:Label runat="server" AssociatedControlID="txtFullName" Text="Full name" /><br />
-                <asp:TextBox ID="txtFullName" runat="server" MaxLength="100" Width="300" />
-                <asp:RequiredFieldValidator runat="server" ControlToValidate="txtFullName"
-                    ValidationGroup="Profile" ErrorMessage="Enter your name." Display="Dynamic" /></p>
-            <p><asp:Label runat="server" AssociatedControlID="txtEmail" Text="Email" /><br />
-                <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" MaxLength="150" Width="300" />
-                <asp:RequiredFieldValidator runat="server" ControlToValidate="txtEmail"
-                    ValidationGroup="Profile" ErrorMessage="Enter your email." Display="Dynamic" /></p>
-            <p><asp:Button ID="btnSave" runat="server" Text="Save profile" ValidationGroup="Profile" OnClick="btnSave_Click" /></p>
-        </asp:Panel>
     </section>
 </asp:Content>

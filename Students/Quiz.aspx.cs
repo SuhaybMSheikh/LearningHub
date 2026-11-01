@@ -8,21 +8,47 @@ namespace LearningHub.Students
     // Question types share the existing assessment and saved-score workflow.
     public partial class Quiz : System.Web.UI.Page
     {
+        // True when the quiz could not be read from the database on this request.
+        private bool loadFailed;
+
         protected void Page_Init(object sender, EventArgs e)
         {
             int quizId;
             if (int.TryParse(Request.QueryString["QuizID"], out quizId) && quizId > 0)
             {
-                rptQuestions.DataSource = DBHelper.ExecuteQuery(
-                    "SELECT QuestionID, QuestionText, QuestionType, OptionsJson FROM Questions WHERE AssessmentID = @Id AND EXISTS(SELECT 1 FROM Assessments WHERE AssessmentID=@Id AND IsDeleted=0) ORDER BY SortOrder,QuestionID",
-                    new SqlParameter("@Id", SqlDbType.Int) { Value = quizId });
-                rptQuestions.DataBind();
+                try
+                {
+                    rptQuestions.DataSource = DBHelper.ExecuteQuery(
+                        "SELECT QuestionID, QuestionText, QuestionType, OptionsJson FROM Questions WHERE AssessmentID = @Id AND EXISTS(SELECT 1 FROM Assessments WHERE AssessmentID=@Id AND IsDeleted=0) ORDER BY SortOrder,QuestionID",
+                        new SqlParameter("@Id", SqlDbType.Int) { Value = quizId });
+                    rptQuestions.DataBind();
+                }
+                catch (SqlException ex)
+                {
+                    loadFailed = true;
+                    System.Diagnostics.Trace.TraceError("Quiz questions could not be loaded: {0}", ex);
+                }
             }
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
+            if (!loadFailed)
+            {
+                try { LoadQuiz(); }
+                catch (SqlException ex) { loadFailed = true; System.Diagnostics.Trace.TraceError("Quiz could not be loaded: {0}", ex); }
+            }
+            if (loadFailed)
+            {
+                pnlQuiz.Visible = false;
+                pnlQuizList.Visible = false;
+                lblMessage.Text = PageErrors.LoadMessage;
+            }
+        }
+
+        private void LoadQuiz()
+        {
             int quizId;
             if (!int.TryParse(Request.QueryString["QuizID"], out quizId) || quizId <= 0)
             {
@@ -45,7 +71,11 @@ namespace LearningHub.Students
                 lblMessage.Text = "This quiz has no questions yet.";
                 return;
             }
-            if (!IsPostBack) ViewState["QuizVersion"] = quiz.Rows[0]["Version"];
+            if (!IsPostBack)
+            {
+                ViewState["QuizVersion"] = quiz.Rows[0]["Version"];
+                ViewState["SubmitToken"] = FormToken.Issue(Session);
+            }
             pnlQuiz.Visible = true;
             litQuizTitle.Text = Convert.ToString(quiz.Rows[0]["Title"]);
             litLessonTitle.Text = Convert.ToString(quiz.Rows[0]["LessonTitle"]);
@@ -82,8 +112,20 @@ namespace LearningHub.Students
 
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
+            if (loadFailed) return;
             int quizId;
             if (!int.TryParse(Request.QueryString["QuizID"], out quizId) || quizId <= 0) return;
+            try { SubmitAnswers(quizId); }
+            catch (SqlException ex)
+            {
+                // The answers were not saved: give the form a fresh token so the student can simply try again.
+                ViewState["SubmitToken"] = FormToken.Issue(Session);
+                PageErrors.ShowSaveError(lblMessage, ex);
+            }
+        }
+
+        private void SubmitAnswers(int quizId)
+        {
             DataTable questions = DBHelper.ExecuteQuery(
                 "SELECT QuestionID, CorrectAnswer, QuestionType FROM Questions WHERE AssessmentID = @Id ORDER BY SortOrder,QuestionID",
                 new SqlParameter("@Id", SqlDbType.Int) { Value = quizId });
@@ -110,6 +152,12 @@ namespace LearningHub.Students
                     StringComparison.OrdinalIgnoreCase)) correct++;
             }
             int score = (int)Math.Round(correct * 100.0 / questions.Rows.Count, MidpointRounding.AwayFromZero);
+            // Spend this form's one-time token; a second submit of the same form is refused.
+            if (!FormToken.Use(Session, ViewState["SubmitToken"] as string))
+            {
+                lblMessage.Text = "These answers were already submitted. Open the quiz again to make another attempt.";
+                return;
+            }
             object saved = DBHelper.ExecuteScalar(
                 @"INSERT INTO Submissions (UserID, AssessmentID, Score)
                   OUTPUT INSERTED.SubmissionID SELECT @UserId, @QuizId, @Score FROM Assessments WHERE AssessmentID=@QuizId AND IsDeleted=0 AND Version=@Version",

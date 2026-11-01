@@ -9,7 +9,17 @@ namespace LearningHub.Students
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
+            try { LoadLesson(); }
+            catch (SqlException ex)
+            {
+                pnlLesson.Visible = false;
+                pnlLessonList.Visible = false;
+                PageErrors.ShowLoadError(lblMessage, ex);
+            }
+        }
 
+        private void LoadLesson()
+        {
             int lessonId;
             if (!int.TryParse(Request.QueryString["LessonID"], out lessonId) || lessonId <= 0)
             {
@@ -79,15 +89,31 @@ namespace LearningHub.Students
             int lessonId;
             if (!int.TryParse(Request.QueryString["LessonID"], out lessonId) || lessonId <= 0) return;
             string userId = AuthHelper.GetCurrentUserId(Session);
-            DBHelper.ExecuteNonQuery(
-                @"IF EXISTS (SELECT 1 FROM Enrollments WHERE UserID = @UserId AND ResourceID = @LessonId)
-                      UPDATE Enrollments SET ProgressStatus = N'Completed'
-                      WHERE UserID = @UserId AND ResourceID = @LessonId
-                  ELSE
-                      INSERT INTO Enrollments (UserID, ResourceID, ProgressStatus)
-                      VALUES (@UserId, @LessonId, N'Completed')",
-                new SqlParameter("@UserId", SqlDbType.VarChar, 10) { Value = userId },
-                new SqlParameter("@LessonId", SqlDbType.Int) { Value = lessonId });
+            int saved;
+            try
+            {
+                // Only insert progress for a lesson that still exists (it may have been deleted meanwhile).
+                saved = DBHelper.ExecuteNonQuery(
+                    @"IF EXISTS (SELECT 1 FROM Enrollments WHERE UserID = @UserId AND ResourceID = @LessonId)
+                          UPDATE Enrollments SET ProgressStatus = N'Completed'
+                          WHERE UserID = @UserId AND ResourceID = @LessonId
+                      ELSE
+                          INSERT INTO Enrollments (UserID, ResourceID, ProgressStatus)
+                          SELECT @UserId, ResourceID, N'Completed' FROM LearningResources WHERE ResourceID = @LessonId",
+                    new SqlParameter("@UserId", SqlDbType.VarChar, 10) { Value = userId },
+                    new SqlParameter("@LessonId", SqlDbType.Int) { Value = lessonId });
+            }
+            catch (SqlException ex)
+            {
+                System.Diagnostics.Trace.TraceError("Mark complete failed: {0}", ex);
+                // 2627/2601 = duplicate (UQ_Enrollments_UserLesson): the progress row already exists, so it is recorded.
+                saved = ex.Number == 2627 || ex.Number == 2601 ? 1 : 0;
+            }
+            if (saved == 0)
+            {
+                lblMessage.Text = "This lesson is no longer available.";
+                return;
+            }
             Response.Redirect("~/Students/LessonViewer.aspx?LessonID=" + lessonId);
         }
 

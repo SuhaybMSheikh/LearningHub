@@ -21,6 +21,7 @@ namespace LearningHub
     {
         public VerificationRateLimitException()
             : base("A verification code was sent recently. Wait a minute before requesting another one.") { }
+        public VerificationRateLimitException(string message) : base(message) { }
     }
 
     public sealed class EmailVerificationDeliveryResult
@@ -52,6 +53,7 @@ namespace LearningHub
 
     public static class EmailVerificationService
     {
+        public const int MaxCodesPerDay = 5;
         public const string PendingEmailSessionKey = "PendingEmailVerificationEmail";
         public const string PendingLocalDemoCodeSessionKey = "PendingEmailVerificationLocalDemoCode";
 
@@ -88,6 +90,18 @@ namespace LearningHub
                             command.Parameters.Add("@Cooldown", SqlDbType.Int).Value = cooldownSeconds;
                             if (Convert.ToInt32(command.ExecuteScalar()) > 0)
                                 throw new VerificationRateLimitException();
+                        }
+
+                        // At most MaxCodesPerDay emails per account per 24 hours, so "Send a new code"
+                        // cannot be used to flood someone's inbox.
+                        using (var command = new SqlCommand(
+                            @"SELECT COUNT(*) FROM dbo.EmailVerificationCodes
+                              WHERE UserID=@UserID AND CreatedAtUtc>DATEADD(HOUR,-24,SYSUTCDATETIME())", connection, transaction))
+                        {
+                            command.Parameters.Add("@UserID", SqlDbType.VarChar, 10).Value = userId;
+                            if (Convert.ToInt32(command.ExecuteScalar()) >= MaxCodesPerDay)
+                                throw new VerificationRateLimitException(
+                                    "Too many codes were requested for this account today. Please try again tomorrow.");
                         }
 
                         using (var command = new SqlCommand(
@@ -326,13 +340,14 @@ namespace LearningHub
             }
         }
 
-        private static int PositiveSetting(string key, int fallback)
+        internal static int PositiveSetting(string key, int fallback)
         {
             int value;
             return int.TryParse(ConfigurationManager.AppSettings[key], out value) && value > 0 ? value : fallback;
         }
 
-        private static string GenerateCode()
+        // internal (not private) so PasswordResetService can reuse the same code and hashing rules.
+        internal static string GenerateCode()
         {
             byte[] bytes = new byte[4];
             const uint range = 1000000;
@@ -350,13 +365,13 @@ namespace LearningHub
             return (value % range).ToString("D6", CultureInfo.InvariantCulture);
         }
 
-        private static byte[] HashCode(string code, byte[] salt)
+        internal static byte[] HashCode(string code, byte[] salt)
         {
             using (var deriveBytes = new Rfc2898DeriveBytes(code, salt, 100000))
                 return deriveBytes.GetBytes(32);
         }
 
-        private static bool ConstantTimeEquals(byte[] left, byte[] right)
+        internal static bool ConstantTimeEquals(byte[] left, byte[] right)
         {
             if (left == null || right == null || left.Length != right.Length) return false;
             int difference = 0;

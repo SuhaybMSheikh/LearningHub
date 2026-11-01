@@ -13,6 +13,33 @@ namespace LearningHub
         public static void SendVerification(string recipient, string fullName, string verificationCode,
             int lifetimeMinutes)
         {
+            string body = string.Format(
+                "<p>Hello {0},</p>" +
+                "<p>Enter this six-digit code in LearningHub to verify your email address:</p>" +
+                "<p style=\"font-size:28px;font-weight:bold;letter-spacing:6px\">{1}</p>" +
+                "<p>The code expires in {2} minutes.</p>" +
+                "<p>After verification, sign in to LearningHub with your email and password.</p>" +
+                "<p>If you did not request this, you can ignore this message.</p>",
+                HttpUtility.HtmlEncode(fullName), HttpUtility.HtmlEncode(verificationCode), lifetimeMinutes);
+            Send(recipient, "Verify your LearningHub email", body, "X-LearningHub-Verification-Code", verificationCode);
+        }
+
+        public static void SendPasswordReset(string recipient, string fullName, string resetCode, int lifetimeMinutes)
+        {
+            string body = string.Format(
+                "<p>Hello {0},</p>" +
+                "<p>Someone asked to reset the password for your LearningHub account. Enter this six-digit code on the Reset password page:</p>" +
+                "<p style=\"font-size:28px;font-weight:bold;letter-spacing:6px\">{1}</p>" +
+                "<p>The code expires in {2} minutes and can be used once.</p>" +
+                "<p>If you did not ask for this, ignore this message. Your password stays the same.</p>",
+                HttpUtility.HtmlEncode(fullName), HttpUtility.HtmlEncode(resetCode), lifetimeMinutes);
+            Send(recipient, "Reset your LearningHub password", body, "X-LearningHub-Reset-Code", resetCode);
+        }
+
+        // Shared sending code. In PickupDirectory mode (automated tests) the code is also written to
+        // a header so test scripts can read it; real Gmail emails never contain that header.
+        private static void Send(string recipient, string subject, string htmlBody, string testHeaderName, string code)
+        {
             string deliveryMethod = GetDeliveryMethod();
             bool pickup = deliveryMethod.Equals("PickupDirectory", StringComparison.OrdinalIgnoreCase);
             string username = GetUsername();
@@ -24,7 +51,6 @@ namespace LearningHub
 
             string sender = string.IsNullOrWhiteSpace(username) ? "learninghub@example.invalid" : username.Trim();
             string displayName = ConfigurationManager.AppSettings["Email:SenderDisplayName"] ?? "LearningHub";
-            string subject = "Verify your LearningHub email";
 
             using (var message = new MailMessage())
             {
@@ -34,14 +60,7 @@ namespace LearningHub
                 message.SubjectEncoding = Encoding.UTF8;
                 message.BodyEncoding = Encoding.UTF8;
                 message.IsBodyHtml = true;
-                message.Body = string.Format(
-                    "<p>Hello {0},</p>" +
-                    "<p>Enter this six-digit code in LearningHub to verify your email address:</p>" +
-                    "<p style=\"font-size:28px;font-weight:bold;letter-spacing:6px\">{1}</p>" +
-                    "<p>The code expires in {2} minutes.</p>" +
-                    "<p>After verification, sign in to LearningHub with your email and password.</p>" +
-                    "<p>If you did not request this, you can ignore this message.</p>",
-                    HttpUtility.HtmlEncode(fullName), HttpUtility.HtmlEncode(verificationCode), lifetimeMinutes);
+                message.Body = htmlBody;
 
                 string host = ConfigurationManager.AppSettings["Email:SmtpHost"] ?? "smtp.gmail.com";
                 int port;
@@ -64,7 +83,7 @@ namespace LearningHub
                         Directory.CreateDirectory(pickupDirectory);
                         client.DeliveryMethod = SmtpDeliveryMethod.SpecifiedPickupDirectory;
                         client.PickupDirectoryLocation = pickupDirectory;
-                        message.Headers.Add("X-LearningHub-Verification-Code", verificationCode);
+                        message.Headers.Add(testHeaderName, code);
                     }
                     else
                     {

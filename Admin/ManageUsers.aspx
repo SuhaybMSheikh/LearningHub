@@ -26,8 +26,14 @@
                 <asp:BoundField DataField="EmailStatus" HeaderText="Email status" HtmlEncode="true" />
                 <asp:BoundField DataField="Role" HeaderText="Role" HtmlEncode="true" />
                 <asp:BoundField DataField="DateRegistered" HeaderText="Joined" DataFormatString="{0:yyyy-MM-dd}" HtmlEncode="false" />
-                <asp:CommandField ShowSelectButton="true" SelectText="Change role"
-                    ShowDeleteButton="true" DeleteText="Delete" CausesValidation="false" />
+                <asp:CommandField ShowSelectButton="true" SelectText="Change role" CausesValidation="false" />
+                <%-- A TemplateField (not CommandField) so the Delete link can ask for confirmation first. --%>
+                <asp:TemplateField HeaderText="">
+                    <ItemTemplate>
+                        <asp:LinkButton runat="server" CommandName="Delete" Text="Delete" CausesValidation="false"
+                            OnClientClick="return confirm('Delete this user? This cannot be undone.');" />
+                    </ItemTemplate>
+                </asp:TemplateField>
             </Columns>
         </asp:GridView>
     </section>

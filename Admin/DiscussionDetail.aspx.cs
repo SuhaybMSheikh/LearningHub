@@ -23,7 +23,10 @@ namespace LearningHub.Admin
         }
         protected void btnDelete_Click(object sender,EventArgs e)
         {
-            try{DBHelper.ExecuteNonQuery("SET XACT_ABORT ON;BEGIN TRANSACTION;DELETE FROM Comments WHERE PostID=@Id;DELETE FROM DiscussionPosts WHERE PostID=@Id;COMMIT;",new SqlParameter("@Id",PostId));Response.Redirect("~/Admin/ManageDiscussions.aspx?deleted=1",false);Context.ApplicationInstance.CompleteRequest();}
+            // The batch returns how many posts were deleted (0 if another tab already deleted the thread).
+            try{int deleted=Convert.ToInt32(DBHelper.ExecuteScalar("SET XACT_ABORT ON;DECLARE @Deleted INT;BEGIN TRANSACTION;DELETE FROM Comments WHERE PostID=@Id;DELETE FROM DiscussionPosts WHERE PostID=@Id;SET @Deleted=@@ROWCOUNT;COMMIT;SELECT @Deleted;",new SqlParameter("@Id",PostId)));
+                if(deleted==0){pnlThread.Visible=false;lblMessage.Text="This thread was already deleted.";return;}
+                Response.Redirect("~/Admin/ManageDiscussions.aspx?deleted=1",false);Context.ApplicationInstance.CompleteRequest();}
             catch(SqlException ex){System.Diagnostics.Trace.TraceError("Thread delete: {0}",ex);lblMessage.Text="Could not delete this thread.";}
         }
         protected void gvReplies_RowDeleting(object sender,GridViewDeleteEventArgs e)

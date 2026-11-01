@@ -63,14 +63,36 @@ namespace LearningHub.Students
                 return;
             }
 
-            foods = DBHelper.ExecuteQuery(
-                @"SELECT f.FoodItemID, f.FoodName, f.ServingDescription, f.Calories,
-                         f.ProteinGrams, f.CarbsGrams, f.FatGrams, f.BuilderSection, f.ServedIn,
-                         c.CategoryName
-                  FROM FoodItems f JOIN FoodCategories c ON c.FoodCategoryID = f.FoodCategoryID
-                  ORDER BY f.FoodName");
+            try
+            {
+                foods = DBHelper.ExecuteQuery(
+                    @"SELECT f.FoodItemID, f.FoodName, f.ServingDescription, f.Calories,
+                             f.ProteinGrams, f.CarbsGrams, f.FatGrams, f.BuilderSection, f.ServedIn,
+                             c.CategoryName
+                      FROM FoodItems f JOIN FoodCategories c ON c.FoodCategoryID = f.FoodCategoryID
+                      ORDER BY f.FoodName");
+            }
+            catch (SqlException ex)
+            {
+                // Leave the student's plate (kept in Session) untouched; the buttons below do nothing
+                // while foods is null, and the page works again on the next refresh.
+                foods = null;
+                PageErrors.ShowLoadError(lblMessage, ex);
+                return;
+            }
 
-            RefreshBuilder();
+            if (!IsPostBack)
+            {
+                RefreshBuilder();
+            }
+            else
+            {
+                // On a click, do NOT rebind the lists yet: ASP.NET restores the buttons exactly as the
+                // student saw them, so each button keeps its own food ID even if an Admin added or
+                // removed foods in the meantime. The click handler refreshes the page afterwards.
+                RemoveUnavailableFoods();
+                baseFoodId = FindBaseFoodId();
+            }
         }
 
         private void RefreshBuilder()
@@ -110,6 +132,7 @@ namespace LearningHub.Students
 
         protected void AddFood_Command(object sender, CommandEventArgs e)
         {
+            if (foods == null) return;   // food list could not be loaded on this request
             int foodId;
             DataRow food = int.TryParse(Convert.ToString(e.CommandArgument), out foodId) ? FindFood(foodId) : null;
             if (food == null)
@@ -167,6 +190,7 @@ namespace LearningHub.Students
 
         protected void rptPlate_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
+            if (foods == null) return;   // food list could not be loaded on this request
             int foodId;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out foodId)) return;
 
@@ -333,7 +357,8 @@ namespace LearningHub.Students
 
         private static void SetProgress(HtmlGenericControl bar, Label label, decimal value, decimal dailyValue)
         {
-            decimal percentage = Math.Round(value * 100m / dailyValue, 0);
+            // AwayFromZero: 12.5% shows as 13%, the same rounding as quiz scores (C#'s default would give 12%).
+            decimal percentage = Math.Round(value * 100m / dailyValue, 0, MidpointRounding.AwayFromZero);
             decimal width = Math.Min(percentage, 100m);
             bar.Style["width"] = width.ToString("0") + "%";
             bar.Attributes["aria-valuenow"] = percentage.ToString("0");
@@ -344,7 +369,7 @@ namespace LearningHub.Students
 
         private static string Percent(decimal value, decimal dailyValue)
         {
-            return Math.Round(value * 100m / dailyValue, 0).ToString("0");
+            return Math.Round(value * 100m / dailyValue, 0, MidpointRounding.AwayFromZero).ToString("0");
         }
 
         // No base: cutting board. With a base: plate-*, bowl-* or sandwich-* (bread on a plate),
@@ -491,6 +516,7 @@ namespace LearningHub.Students
 
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            if (foods == null) return;   // food list could not be loaded on this request
             string name = txtPlanName.Text.Trim();
             if (name.Length < 3 || name.Length > 150)
             {
@@ -524,9 +550,12 @@ namespace LearningHub.Students
                             }
                             foreach (KeyValuePair<int, decimal> item in Plate)
                             {
+                                // Copy the food's current nutrition values into the plan, so the saved
+                                // totals stay the same even if an Admin edits the food later.
                                 using (SqlCommand command = new SqlCommand(
-                                    @"INSERT INTO MealPlanItems (MealPlanID, FoodItemID, Servings)
-                                      VALUES (@PlanId, @FoodId, @Servings)", connection, transaction))
+                                    @"INSERT INTO MealPlanItems (MealPlanID, FoodItemID, Servings, Calories, ProteinGrams, CarbsGrams, FatGrams)
+                                      SELECT @PlanId, FoodItemID, @Servings, Calories, ProteinGrams, CarbsGrams, FatGrams
+                                      FROM FoodItems WHERE FoodItemID = @FoodId", connection, transaction))
                                 {
                                     command.Parameters.Add("@PlanId", SqlDbType.Int).Value = planId;
                                     command.Parameters.Add("@FoodId", SqlDbType.Int).Value = item.Key;
@@ -534,7 +563,13 @@ namespace LearningHub.Students
                                     servings.Precision = 10;
                                     servings.Scale = 2;
                                     servings.Value = item.Value;
-                                    command.ExecuteNonQuery();
+                                    if (command.ExecuteNonQuery() != 1)
+                                    {
+                                        // The food was deleted while it was on the plate.
+                                        transaction.Rollback();
+                                        lblMessage.Text = "The meal could not be saved. Check that its ingredients are still available.";
+                                        return;
+                                    }
                                 }
                             }
                             transaction.Commit();

@@ -143,7 +143,7 @@
                                             <strong><%#: Eval("FoodName") %></strong>
                                             <small><asp:PlaceHolder runat="server" Visible='<%# (bool)Eval("IsBase") %>'><em class="bowl-ingredient-base">Base</em> </asp:PlaceHolder><%#: Eval("ServingDescription") %></small>
                                         </span>
-                                        <span class="serving-stepper" aria-label='<%# "Servings of " + Eval("FoodName") %>'>
+                                        <span class="serving-stepper" aria-label='<%#: "Servings of " + Eval("FoodName") %>'>
                                             <asp:LinkButton ID="btnDecrease" runat="server" CommandName="decrease"
                                                 CommandArgument='<%# Eval("FoodItemID") %>' aria-label="Decrease serving">&minus;</asp:LinkButton>
                                             <span><%# Eval("Servings", "{0:0.##}") %></span>

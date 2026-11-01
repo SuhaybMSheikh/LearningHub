@@ -66,8 +66,10 @@ namespace LearningHub.Admin
             bool committed = false;
             try
             {
-                string[] keys = (Request.Form["sectionOrder"] ?? "").Split(',');
-                if (keys.Length > 30 || keys.Distinct().Count() != keys.Length) throw new ArgumentException("Use 1â€“30 sections.");
+                // RemoveEmptyEntries: an empty list now means "no sections" instead of one blank section.
+                string[] keys = (Request.Form["sectionOrder"] ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                if (keys.Length == 0) throw new ArgumentException("Add at least one section.");
+                if (keys.Length > 30 || keys.Distinct().Count() != keys.Length) throw new ArgumentException("Use 1-30 sections.");
                 int total = 0;
                 // Capture all text first so an upload error never discards later sections.
                 foreach (string key in keys)
@@ -157,7 +159,7 @@ namespace LearningHub.Admin
                     throw new ArgumentException("Use 2–100 characters for the new category name.");
                 foreach (Section section in sections)
                     if (section.Title.Length < 2 || section.Title.Length > 150 || section.Body.Length > 1200000 || (section.Body.Length == 0 && section.Files.Count == 0))
-                        throw new ArgumentException("Each section needs a title (2â€“150 characters) and text or media. Text is limited to 20,000 characters.");
+                        throw new ArgumentException("Each section needs a title (2-150 characters) and text or media. Text is limited to 20,000 characters.");
                 using (SqlConnection connection = DBHelper.GetConnection())
                 {
                     connection.Open();

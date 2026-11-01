@@ -12,11 +12,15 @@
         <a class="admin-primary" href="AddLesson.aspx">+ Add lesson</a>
         <asp:Button ID="btnFilter" runat="server" Text="Filter" OnClick="btnFilter_Click" CausesValidation="false" />
         <a href="ManageResources.aspx">Reset</a>
+        <a href="ManageCategories.aspx">Manage categories</a>
     </div>
     <asp:GridView ID="gvResources" runat="server" AutoGenerateColumns="false" DataKeyNames="ResourceID" GridLines="None"
         EmptyDataText="No lessons found. Add a lesson or change your filters." OnRowDeleting="gvResources_RowDeleting">
         <Columns>
-            <asp:HyperLinkField HeaderText="Lesson title" DataTextField="Title" DataNavigateUrlFields="ResourceID" DataNavigateUrlFormatString="~/Admin/AddLesson.aspx?id={0}" />
+            <%-- TemplateField + <%#: so the title is HTML-encoded (HyperLinkField does not encode its text). --%>
+            <asp:TemplateField HeaderText="Lesson title"><ItemTemplate>
+                <asp:HyperLink runat="server" NavigateUrl='<%# "~/Admin/AddLesson.aspx?id=" + Eval("ResourceID") %>' Text='<%#: Eval("Title") %>' />
+            </ItemTemplate></asp:TemplateField>
             <asp:BoundField DataField="CategoryName" HeaderText="Category" />
             <asp:BoundField DataField="DateCreated" HeaderText="Created" DataFormatString="{0:dd MMM yyyy}" />
             <asp:TemplateField HeaderText="Quiz"><ItemTemplate>
@@ -25,7 +29,7 @@
             </ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Actions"><ItemTemplate>
                 <asp:HyperLink runat="server" NavigateUrl='<%# "~/Admin/AddLesson.aspx?id=" + Eval("ResourceID") %>' Text="Edit" />
-                <asp:LinkButton runat="server" CommandName="Delete" Text="Delete" CausesValidation="false" OnClientClick="return confirm('Delete this lesson and its sections? This cannot be undone.');" />
+                <asp:LinkButton runat="server" CommandName="Delete" Text="Delete" CausesValidation="false" OnClientClick="return confirm('Delete this lesson, its sections and its quiz (including students\' quiz results)? This cannot be undone.');" />
             </ItemTemplate></asp:TemplateField>
         </Columns>
     </asp:GridView>

@@ -66,7 +66,7 @@ Capture these pages from the running site after final content is in place. Use a
 | Account | Register | /Account/Register.aspx |
 | Account | Login | /Account/Login.aspx |
 | Account | Profile | /Account/Profile.aspx |
-| Account | My Progress | /Account/MyProgress.aspx |
+| Students | My Progress (dashboard) | /Students/Dashboard.aspx |
 | Students | Dashboard | /Students/Dashboard.aspx |
 | Students | Lesson Viewer | /Students/LessonViewer.aspx?LessonID=1 |
 | Students | Quiz | /Students/Quiz.aspx?QuizID=1 |
@@ -78,7 +78,7 @@ Capture these pages from the running site after final content is in place. Use a
 | Students | Post Detail | /Students/PostDetail.aspx?PostID=YOUR_POST_ID |
 | Admin | Dashboard | /Admin/Dashboard.aspx |
 | Admin | Manage Resources | /Admin/ManageResources.aspx |
-| Admin | Manage Quizzes | /Admin/ManageQuizzes.aspx |
+| Admin | Add / Manage Quiz | /Admin/AddQuiz.aspx (opened from Manage Resources) |
 | Admin | Manage Food | /Admin/ManageFood.aspx |
 | Admin | Manage Users | /Admin/ManageUsers.aspx |
 | Admin | Manage Discussions | /Admin/ManageDiscussions.aspx |

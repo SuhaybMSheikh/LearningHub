@@ -10,10 +10,14 @@ namespace LearningHub.Admin
         {
             if(!AuthHelper.IsLoggedIn(Session)||AuthHelper.GetCurrentUserRole(Session)!="Admin"){Response.Redirect("~/Account/Login.aspx");return;}
             if(IsPostBack)return;
-            ddlCategory.DataSource=DBHelper.ExecuteQuery("SELECT FoodCategoryID,CategoryName FROM FoodCategories ORDER BY CategoryName");ddlCategory.DataTextField="CategoryName";ddlCategory.DataValueField="FoodCategoryID";ddlCategory.DataBind();ddlCategory.Items.Insert(0,new ListItem("All categories","0"));
-            BindFoods();if(Request.QueryString["saved"]=="1")lblFoodMessage.Text="Ingredient saved.";
+            try
+            {
+                ddlCategory.DataSource=DBHelper.ExecuteQuery("SELECT FoodCategoryID,CategoryName FROM FoodCategories ORDER BY CategoryName");ddlCategory.DataTextField="CategoryName";ddlCategory.DataValueField="FoodCategoryID";ddlCategory.DataBind();ddlCategory.Items.Insert(0,new ListItem("All categories","0"));
+                BindFoods();if(Request.QueryString["saved"]=="1")lblFoodMessage.Text="Ingredient saved.";
+            }
+            catch(SqlException ex){PageErrors.ShowLoadError(lblFoodMessage,ex);}
         }
-        protected void btnFilter_Click(object sender,EventArgs e){lblFoodMessage.Text="";BindFoods();}
+        protected void btnFilter_Click(object sender,EventArgs e){lblFoodMessage.Text="";try{BindFoods();}catch(SqlException ex){PageErrors.ShowLoadError(lblFoodMessage,ex);}}
         private void BindFoods()
         {
             int category;int.TryParse(ddlCategory.SelectedValue,out category);
@@ -26,18 +30,24 @@ namespace LearningHub.Admin
         {
             e.Cancel = true;
             int id = Convert.ToInt32(gvFoods.DataKeys[e.RowIndex].Value);
-            int used = Convert.ToInt32(DBHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM MealPlanItems WHERE FoodItemID = @Id",
-                new SqlParameter("@Id", SqlDbType.Int) { Value = id }));
+            int used;
+            try
+            {
+                used = Convert.ToInt32(DBHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM MealPlanItems WHERE FoodItemID = @Id",
+                    new SqlParameter("@Id", SqlDbType.Int) { Value = id }));
+            }
+            catch (SqlException ex) { PageErrors.ShowSaveError(lblFoodMessage, ex); return; }
             if (used > 0)
             {
                 lblFoodMessage.Text = "This food is used in a saved meal plan. Edit it instead of deleting it.";
                 return;
             }
-            try { DBHelper.ExecuteNonQuery("DELETE FROM FoodItems WHERE FoodItemID = @Id",
+            // ExecuteNonQuery returns how many rows were deleted (0 if another tab already deleted it).
+            try { int deleted = DBHelper.ExecuteNonQuery("DELETE FROM FoodItems WHERE FoodItemID = @Id",
                 new SqlParameter("@Id", SqlDbType.Int) { Value = id });
             BindFoods();
-            lblFoodMessage.Text = "Ingredient deleted."; }
+            lblFoodMessage.Text = deleted == 1 ? "Ingredient deleted." : "This ingredient was already deleted."; }
             catch(SqlException ex){System.Diagnostics.Trace.TraceError("Ingredient delete: {0}",ex);lblFoodMessage.Text="Could not delete this ingredient. It may now be used in a saved plan.";}
         }
 

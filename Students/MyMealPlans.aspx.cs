@@ -10,13 +10,19 @@ namespace LearningHub.Students
         {
             if (!AuthHelper.IsLoggedIn(Session)) Response.Redirect("~/Account/Login.aspx");
             if (IsPostBack) return;
+            if (Request.QueryString["deleted"] == "1") lblMessage.Text = "Meal plan deleted.";
+            try { LoadPlans(); }
+            catch (SqlException ex) { PageErrors.ShowLoadError(lblMessage, ex); }
+        }
+
+        private void LoadPlans()
+        {
             gvPlans.DataSource = DBHelper.ExecuteQuery(
                 @"SELECT p.MealPlanID, p.PlanName, p.DateCreated,
                          COUNT(i.MealPlanItemID) AS ItemCount,
-                         COALESCE(SUM(i.Servings * f.Calories), 0) AS Calories
+                         COALESCE(SUM(i.Servings * i.Calories), 0) AS Calories
                   FROM MealPlans p
                   LEFT JOIN MealPlanItems i ON i.MealPlanID = p.MealPlanID
-                  LEFT JOIN FoodItems f ON f.FoodItemID = i.FoodItemID
                   WHERE p.UserID = @UserId
                   GROUP BY p.MealPlanID, p.PlanName, p.DateCreated
                   ORDER BY p.DateCreated DESC, p.MealPlanID DESC",

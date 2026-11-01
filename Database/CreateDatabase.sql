@@ -19,12 +19,15 @@ CREATE TABLE Users (
     DateRegistered  DATETIME        NOT NULL DEFAULT GETDATE(),
     CONSTRAINT CK_Users_UserID_Format CHECK (
         TRY_CONVERT(INT, UserID) IS NOT NULL AND TRY_CONVERT(INT, UserID) > 0
-        AND UserID = FORMAT(TRY_CONVERT(INT, UserID), '000', 'en-US'))
+        AND UserID = FORMAT(TRY_CONVERT(INT, UserID), '000', 'en-US')),
+    CONSTRAINT CK_Users_Role CHECK (Role IN (N'Student', N'Admin', N'Member'))
 );
 
 CREATE TABLE Categories (
     CategoryID      INT IDENTITY(1,1) PRIMARY KEY,
-    CategoryName    NVARCHAR(100)   NOT NULL
+    CategoryName    NVARCHAR(100)   NOT NULL,
+    CONSTRAINT CK_Categories_Name CHECK (LEN(CategoryName) > 0),
+    CONSTRAINT UQ_Categories_Name UNIQUE (CategoryName)
 );
 
 CREATE TABLE LearningResources (
@@ -41,7 +44,8 @@ CREATE TABLE Enrollments (
     UserID          VARCHAR(10)     NOT NULL FOREIGN KEY REFERENCES Users(UserID),
     ResourceID      INT             NOT NULL FOREIGN KEY REFERENCES LearningResources(ResourceID),
     DateEnrolled    DATETIME        NOT NULL DEFAULT GETDATE(),
-    ProgressStatus  NVARCHAR(30)    NOT NULL DEFAULT 'Not Started'
+    ProgressStatus  NVARCHAR(30)    NOT NULL DEFAULT 'Not Started',
+    CONSTRAINT UQ_Enrollments_UserLesson UNIQUE (UserID, ResourceID)
 );
 
 CREATE TABLE Assessments (
@@ -62,7 +66,8 @@ CREATE TABLE Submissions (
     UserID          VARCHAR(10)     NOT NULL FOREIGN KEY REFERENCES Users(UserID),
     AssessmentID    INT             NOT NULL FOREIGN KEY REFERENCES Assessments(AssessmentID),
     Score           INT             NOT NULL DEFAULT 0,
-    DateSubmitted   DATETIME        NOT NULL DEFAULT GETDATE()
+    DateSubmitted   DATETIME        NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT CK_Submissions_Score CHECK (Score BETWEEN 0 AND 100)
 );
 
 CREATE TABLE DiscussionPosts (
@@ -82,7 +87,9 @@ CREATE TABLE Comments (
 );
 CREATE TABLE FoodCategories (
     FoodCategoryID INT IDENTITY(1,1) PRIMARY KEY,
-    CategoryName NVARCHAR(100) NOT NULL
+    CategoryName NVARCHAR(100) NOT NULL,
+    CONSTRAINT CK_FoodCategories_Name CHECK (LEN(CategoryName) > 0),
+    CONSTRAINT UQ_FoodCategories_Name UNIQUE (CategoryName)
 );
 
 CREATE TABLE FoodItems (
@@ -98,7 +105,9 @@ CREATE TABLE FoodItems (
     BuilderSection TINYINT NOT NULL CONSTRAINT DF_FoodItems_BuilderSection DEFAULT 2
         CONSTRAINT CK_FoodItems_BuilderSection CHECK (BuilderSection IN (1, 2, 3)),
     -- Base items only: served on a plate, in a bowl, or as an open sandwich (bread bases).
-    ServedIn NVARCHAR(10) NULL CONSTRAINT CK_FoodItems_ServedIn CHECK (ServedIn IN (N'Plate', N'Bowl', N'Sandwich'))
+    ServedIn NVARCHAR(10) NULL CONSTRAINT CK_FoodItems_ServedIn CHECK (ServedIn IN (N'Plate', N'Bowl', N'Sandwich')),
+    CONSTRAINT CK_FoodItems_NonNegative CHECK (Calories >= 0 AND ProteinGrams >= 0 AND CarbsGrams >= 0 AND FatGrams >= 0),
+    CONSTRAINT UQ_FoodItems_CategoryFood UNIQUE (FoodCategoryID, FoodName)
 );
 
 CREATE TABLE MealPlans (
@@ -112,7 +121,14 @@ CREATE TABLE MealPlanItems (
     MealPlanItemID INT IDENTITY(1,1) PRIMARY KEY,
     MealPlanID INT NOT NULL FOREIGN KEY REFERENCES MealPlans(MealPlanID),
     FoodItemID INT NOT NULL FOREIGN KEY REFERENCES FoodItems(FoodItemID),
-    Servings DECIMAL(8,2) NOT NULL CHECK (Servings > 0)
+    Servings DECIMAL(8,2) NOT NULL CHECK (Servings > 0),
+    -- Per-serving nutrition copied from FoodItems when the plan is saved (keeps saved totals fixed).
+    Calories DECIMAL(10,2) NOT NULL,
+    ProteinGrams DECIMAL(10,2) NOT NULL,
+    CarbsGrams DECIMAL(10,2) NOT NULL,
+    FatGrams DECIMAL(10,2) NOT NULL,
+    CONSTRAINT CK_MealPlanItems_NonNegative CHECK (Calories >= 0 AND ProteinGrams >= 0 AND CarbsGrams >= 0 AND FatGrams >= 0),
+    CONSTRAINT UQ_MealPlanItems_PlanFood UNIQUE (MealPlanID, FoodItemID)
 );
 GO
 

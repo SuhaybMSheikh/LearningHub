@@ -14,7 +14,8 @@ namespace LearningHub.Admin
             if (AuthHelper.GetCurrentUserRole(Session) != "Admin") Response.Redirect("~/Students/Dashboard.aspx");
             if (!IsPostBack)
             {
-                BindAll();
+                try { BindAll(); }
+                catch (SqlException ex) { PageErrors.ShowLoadError(lblResourceMessage, ex); return; }
                 if (Request.QueryString["quizSaved"] == "1") lblResourceMessage.Text = "Quiz saved.";
                 if (Request.QueryString["quizDeleted"] == "1") lblResourceMessage.Text = "Quiz deleted. Existing student results were retained.";
                 if (Request.QueryString["saved"] == "1") lblResourceMessage.Text = "Lesson saved.";
@@ -52,7 +53,8 @@ namespace LearningHub.Admin
         protected void btnFilter_Click(object sender, EventArgs e)
         {
             lblResourceMessage.Text = "";
-            BindResources();
+            try { BindResources(); }
+            catch (SqlException ex) { PageErrors.ShowLoadError(lblResourceMessage, ex); }
         }
 
         protected void gvResources_RowDeleting(object sender, GridViewDeleteEventArgs e)
@@ -62,17 +64,30 @@ namespace LearningHub.Admin
             try
             {
                 DataTable files = DBHelper.ExecuteQuery("SELECT m.FilePath FROM LessonMedia m JOIN LessonSections s ON s.SectionID=m.SectionID WHERE s.ResourceID=@Id AND m.FilePath IS NOT NULL", new SqlParameter("@Id", id));
-                DBHelper.ExecuteNonQuery("DELETE FROM LearningResources WHERE ResourceID = @Id",
-                    new SqlParameter("@Id", SqlDbType.Int) { Value = id });
+                // One transaction: the lesson's quizzes (including deleted ones), their questions and
+                // the students' saved results for them are deleted together with the lesson.
+                // If any step fails (e.g. the lesson has discussion posts), everything is rolled back.
+                int deleted = Convert.ToInt32(DBHelper.ExecuteScalar(
+                    @"SET XACT_ABORT ON;
+                      DECLARE @Deleted INT;
+                      BEGIN TRANSACTION;
+                      DELETE s FROM Submissions s JOIN Assessments a ON a.AssessmentID = s.AssessmentID WHERE a.ResourceID = @Id;
+                      DELETE q FROM Questions q JOIN Assessments a ON a.AssessmentID = q.AssessmentID WHERE a.ResourceID = @Id;
+                      DELETE FROM Assessments WHERE ResourceID = @Id;
+                      DELETE FROM LearningResources WHERE ResourceID = @Id;
+                      SET @Deleted = @@ROWCOUNT;
+                      COMMIT;
+                      SELECT @Deleted;",
+                    new SqlParameter("@Id", SqlDbType.Int) { Value = id }));
                 foreach (DataRow file in files.Rows) LessonMediaStorage.Delete(Convert.ToString(file["FilePath"]));
                 BindResources();
-                lblResourceMessage.Text = "Lesson deleted.";
+                lblResourceMessage.Text = deleted == 1 ? "Lesson and its quiz deleted." : "This lesson was already deleted.";
             }
             catch (SqlException ex)
             {
                 System.Diagnostics.Trace.TraceError("Lesson deletion failed: {0}", ex);
                 lblResourceMessage.Text = ex.Number == 547
-                    ? "This lesson has related activity and cannot be deleted yet."
+                    ? "This lesson has student progress or discussion posts, so it cannot be deleted."
                     : "Could not delete the lesson.";
             }
         }

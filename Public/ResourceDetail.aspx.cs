@@ -17,11 +17,20 @@ namespace LearningHub.Public
                 return;
             }
 
-            DataTable lessons = DBHelper.ExecuteQuery(
-                @"SELECT r.Title, r.Description, c.CategoryName
-                  FROM LearningResources r JOIN Categories c ON c.CategoryID = r.CategoryID
-                  WHERE r.ResourceID = @Id",
-                new SqlParameter("@Id", SqlDbType.Int) { Value = resourceId });
+            DataTable lessons;
+            try
+            {
+                lessons = DBHelper.ExecuteQuery(
+                    @"SELECT r.Title, r.Description, c.CategoryName
+                      FROM LearningResources r JOIN Categories c ON c.CategoryID = r.CategoryID
+                      WHERE r.ResourceID = @Id",
+                    new SqlParameter("@Id", SqlDbType.Int) { Value = resourceId });
+            }
+            catch (SqlException ex)
+            {
+                PageErrors.ShowLoadError(lblMessage, ex);
+                return;
+            }
             if (lessons.Rows.Count == 0)
             {
                 lblMessage.Text = "Lesson not found.";
